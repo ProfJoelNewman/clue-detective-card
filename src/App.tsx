@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Lightbulb, MessageSquarePlus } from 'lucide-react';
 import { useClueGame } from './store/useClueGame';
+import { usePwaInstall } from './store/usePwaInstall';
 import { SetupScreen } from './components/SetupScreen';
 import { TopBar } from './components/TopBar';
 import { EnvelopeBar } from './components/EnvelopeBar';
@@ -9,6 +10,7 @@ import { SuggestionModal } from './components/SuggestionModal';
 import { HistoryDrawer } from './components/HistoryDrawer';
 import { PeekGuardOverlay } from './components/PeekGuardOverlay';
 import { SettingsModal } from './components/SettingsModal';
+import { ShareInstallModal } from './components/ShareInstallModal';
 import { DeductionToastStack } from './components/DeductionToastStack';
 
 export const App: React.FC = () => {
@@ -34,21 +36,37 @@ export const App: React.FC = () => {
     resumeGame,
   } = useClueGame();
 
+  const { canNativeInstall, isInstalled, promptInstall } = usePwaInstall();
+
   const [showSuggestionModal, setShowSuggestionModal] = useState(false);
   const [showHistoryDrawer, setShowHistoryDrawer] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [showShareInstallModal, setShowShareInstallModal] = useState(false);
 
   const hasActiveGameProgress =
     state.present.turns.length > 0 || state.past.length > 0;
 
   if (state.phase === 'setup') {
     return (
-      <SetupScreen
-        initialConfig={state.config}
-        hasActiveGame={hasActiveGameProgress}
-        onStartGame={beginGame}
-        onResumeGame={hasActiveGameProgress ? resumeGame : undefined}
-      />
+      <>
+        <SetupScreen
+          initialConfig={state.config}
+          hasActiveGame={hasActiveGameProgress}
+          canNativeInstall={canNativeInstall}
+          isInstalled={isInstalled}
+          onOpenShareInstall={() => setShowShareInstallModal(true)}
+          onStartGame={beginGame}
+          onResumeGame={hasActiveGameProgress ? resumeGame : undefined}
+        />
+        {showShareInstallModal && (
+          <ShareInstallModal
+            canNativeInstall={canNativeInstall}
+            isInstalled={isInstalled}
+            onPromptInstall={promptInstall}
+            onClose={() => setShowShareInstallModal(false)}
+          />
+        )}
+      </>
     );
   }
 
@@ -57,14 +75,17 @@ export const App: React.FC = () => {
   ).length;
 
   return (
-    <div className="h-[100dvh] w-full overflow-hidden flex flex-col noir-ambient-bg text-[#F3EFE6]">
+    <div className="h-[100dvh] w-full overflow-hidden flex flex-col noir-ambient-bg text-[#FCFBF7]">
       {/* 1. Compact Mansion Header */}
       <TopBar
         turnCount={state.present.turns.length}
         canUndo={canUndo}
         canRedo={canRedo}
+        canNativeInstall={canNativeInstall}
+        isInstalled={isInstalled}
         onUndo={undo}
         onRedo={redo}
+        onOpenShareInstall={() => setShowShareInstallModal(true)}
         onActivatePeekGuard={() => setPeekGuard(true)}
         onOpenSettings={() => setShowSettingsModal(true)}
       />
@@ -94,19 +115,19 @@ export const App: React.FC = () => {
       {/* 5. Thumb-Zone Bottom Action Bar */}
       <nav
         aria-label="Primary Game Actions"
-        className="shrink-0 bg-[#14171F]/95 backdrop-blur-md border-t border-[#D4AF37]/25 px-3 pt-2 safe-pb"
+        className="shrink-0 bg-[#272F41]/95 backdrop-blur-md border-t border-[#44506B] px-3 pt-2 safe-pb"
       >
         <div className="max-w-4xl mx-auto flex items-center gap-2.5">
           {/* Clues & History Drawer Trigger */}
           <button
             type="button"
             onClick={() => setShowHistoryDrawer(true)}
-            className="min-h-[50px] px-3.5 rounded-2xl bg-[#1A1D24] border border-[#2B303E] text-[#F3EFE6] text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 hover:border-[#D4AF37]/45 active:scale-95 transition shrink-0"
+            className="min-h-[50px] px-3.5 rounded-2xl bg-[#323B50] border border-[#4A5775] text-[#FCFBF7] text-xs sm:text-sm font-bold flex items-center justify-center gap-2 hover:border-[#EAC14D]/65 active:scale-95 transition shrink-0"
           >
-            <Lightbulb className="w-4 h-4 text-[#D4AF37]" />
+            <Lightbulb className="w-4 h-4 text-[#EAC14D]" />
             <span>Clues &amp; Log</span>
             {unresolvedCluesCount > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full bg-[#D4AF37] text-[#111318] font-mono-grid text-[10px] font-extrabold">
+              <span className="px-1.5 py-0.5 rounded-full bg-[#EAC14D] text-[#171C26] font-mono-grid text-[10px] font-extrabold">
                 {unresolvedCluesCount}
               </span>
             )}
@@ -116,7 +137,7 @@ export const App: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowSuggestionModal(true)}
-            className="flex-1 min-h-[50px] px-4 rounded-2xl bg-gradient-to-r from-[#C89E2B] via-[#D4AF37] to-[#E5C453] text-[#111318] font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(212,175,55,0.3)] active:scale-[0.99] transition"
+            className="flex-1 min-h-[50px] px-4 rounded-2xl bg-gradient-to-r from-[#D4A734] via-[#EAC14D] to-[#F5D36C] text-[#171C26] font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(234,193,77,0.34)] active:scale-[0.99] transition"
           >
             <MessageSquarePlus className="w-5 h-5" />
             Log Suggestion
@@ -158,9 +179,19 @@ export const App: React.FC = () => {
           quickTapCycle={state.quickTapCycle}
           onToggleQuickTapCycle={toggleQuickTapCycle}
           onOpenSetupEditor={editSetupMidGame}
+          onOpenShareInstall={() => setShowShareInstallModal(true)}
           onNewGameKeepPlayers={newGameKeepPlayers}
           onFullReset={fullReset}
           onClose={() => setShowSettingsModal(false)}
+        />
+      )}
+
+      {showShareInstallModal && (
+        <ShareInstallModal
+          canNativeInstall={canNativeInstall}
+          isInstalled={isInstalled}
+          onPromptInstall={promptInstall}
+          onClose={() => setShowShareInstallModal(false)}
         />
       )}
 

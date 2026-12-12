@@ -1,15 +1,22 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+// Import PWA install listener eagerly so early beforeinstallprompt events are captured
+import './store/usePwaInstall';
 import { App } from './App';
 import './index.css';
 
-// Register offline-capable PWA Service Worker in production builds
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+// Register PWA Service Worker for full installability & offline capability
+if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
+    const swUrl = `${import.meta.env.BASE_URL}sw.js`;
     navigator.serviceWorker
-      .register(`${import.meta.env.BASE_URL}sw.js`)
+      .register(swUrl, { scope: import.meta.env.BASE_URL })
+      .then((reg) => {
+        // Check for updates in background so refreshed deploys activate promptly
+        reg.update().catch(() => {});
+      })
       .catch(() => {
-        // Ignore service worker registration errors in restricted webviews
+        // Ignore service worker registration errors in restricted test runners
       });
   });
 }

@@ -25,16 +25,16 @@ export const DeductionToastStack: React.FC<DeductionToastStackProps> = ({
             key={toast.id}
             className={`pointer-events-auto rounded-2xl border px-3.5 py-2.5 shadow-2xl backdrop-blur-md flex items-start justify-between gap-2.5 ${
               isEnvelope
-                ? 'ready-accuse-glow bg-[#16231F]/95 border-[#D4AF37]'
-                : 'bg-[#1A1D24]/95 border-[#10B981]/70'
+                ? 'ready-accuse-glow bg-[#223A34]/96 border-[#EAC14D]'
+                : 'bg-[#2C3447]/96 border-[#34D399]'
             }`}
           >
             <div className="flex items-start gap-2.5 min-w-0">
               <div
                 className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
                   isEnvelope
-                    ? 'bg-[#D4AF37]/20 text-[#D4AF37]'
-                    : 'bg-[#10B981]/20 text-[#10B981]'
+                    ? 'bg-[#EAC14D]/25 text-[#F5D36C]'
+                    : 'bg-[#10B981]/25 text-[#6EE7B7]'
                 }`}
               >
                 {isEnvelope ? (
@@ -44,10 +44,10 @@ export const DeductionToastStack: React.FC<DeductionToastStackProps> = ({
                 )}
               </div>
               <div className="min-w-0">
-                <div className="text-xs sm:text-sm font-bold text-[#F7F3E8]">
+                <div className="text-xs sm:text-sm font-bold text-[#FCFBF7]">
                   {toast.title}
                 </div>
-                <div className="text-[11px] text-[#C8C2B4] leading-snug">
+                <div className="text-xs text-[#E6ECF5] leading-snug">
                   {toast.explanation}
                 </div>
               </div>
@@ -56,7 +56,7 @@ export const DeductionToastStack: React.FC<DeductionToastStackProps> = ({
               type="button"
               onClick={() => onDismiss(toast.id)}
               aria-label="Dismiss deduction notification"
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-[#949BA8] hover:text-white shrink-0"
+              className="w-8 h-8 rounded-lg flex items-center justify-center text-[#CBD3E3] hover:text-white shrink-0"
             >
               <X className="w-4 h-4" />
             </button>

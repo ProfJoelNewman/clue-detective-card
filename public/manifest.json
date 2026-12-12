@@ -1,13 +1,15 @@
 {
+  "id": "./",
   "name": "Clue Detective Card",
   "short_name": "Clue Card",
-  "description": "Tudor Mansion Noir digital detective notebook and smart deduction assistant for Clue / Cluedo.",
-  "start_url": "./",
+  "description": "Digital detective game card and smart deduction assistant for playing Clue (Cluedo) with family.",
+  "start_url": "./index.html?source=pwa",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#111318",
-  "theme_color": "#111318",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#222836",
+  "theme_color": "#222836",
   "categories": ["games", "entertainment", "utilities"],
   "icons": [
     {
@@ -23,6 +25,12 @@
       "purpose": "any"
     },
     {
+      "src": "./icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
       "src": "./icons/maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
@@ -30,9 +38,18 @@
     },
     {
       "src": "./icons/icon.svg",
-      "sizes": "any",
+      "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Open Detective Card",
+      "short_name": "Detective Card",
+      "description": "Open your Clue detective grid and envelope summary",
+      "url": "./index.html?source=shortcut",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

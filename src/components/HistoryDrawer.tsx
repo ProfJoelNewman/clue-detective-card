@@ -55,20 +55,20 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center"
+      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg max-h-[88dvh] bg-[#161922] border-t sm:border border-[#D4AF37]/40 rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden"
+        className="w-full max-w-lg max-h-[88dvh] bg-[#262E40] border-t sm:border border-[#EAC14D]/60 rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden"
       >
         {/* Header with Undo/Redo */}
-        <div className="shrink-0 px-4 py-3 bg-[#1A1D24] border-b border-[#2B303E] flex items-center justify-between gap-2">
+        <div className="shrink-0 px-4 py-3 bg-[#2C3447] border-b border-[#44506B] flex items-center justify-between gap-2">
           <div>
-            <h2 className="font-serif-editorial text-lg font-bold text-[#F7F3E8]">
+            <h2 className="font-serif-editorial text-lg font-bold text-[#FCFBF7]">
               Case Log &amp; Smart Clues
             </h2>
-            <p className="text-[11px] text-[#949BA8]">
+            <p className="text-xs text-[#CBD3E3]">
               Auto-evaluates 3-card constraints as ❌ cells are discovered
             </p>
           </div>
@@ -78,7 +78,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
               disabled={!canUndo}
               onClick={onUndo}
               aria-label="Undo"
-              className="w-11 h-11 rounded-xl bg-[#111318] border border-[#2B303E] flex items-center justify-center text-[#F3EFE6] disabled:opacity-30"
+              className="w-11 h-11 rounded-xl bg-[#222836] border border-[#44506B] flex items-center justify-center text-[#FCFBF7] disabled:opacity-35"
             >
               <Undo2 className="w-4 h-4" />
             </button>
@@ -87,7 +87,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
               disabled={!canRedo}
               onClick={onRedo}
               aria-label="Redo"
-              className="w-11 h-11 rounded-xl bg-[#111318] border border-[#2B303E] flex items-center justify-center text-[#F3EFE6] disabled:opacity-30"
+              className="w-11 h-11 rounded-xl bg-[#222836] border border-[#44506B] flex items-center justify-center text-[#FCFBF7] disabled:opacity-35"
             >
               <Redo2 className="w-4 h-4" />
             </button>
@@ -95,7 +95,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close case log"
-              className="w-11 h-11 rounded-xl bg-[#111318] border border-[#2B303E] flex items-center justify-center text-[#949BA8]"
+              className="w-11 h-11 rounded-xl bg-[#222836] border border-[#44506B] flex items-center justify-center text-[#CBD3E3]"
             >
               <X className="w-5 h-5" />
             </button>
@@ -103,20 +103,20 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
         </div>
 
         {/* Segmented Tab Bar */}
-        <div className="shrink-0 p-2.5 bg-[#14171F] border-b border-[#2B303E] grid grid-cols-2 gap-2">
+        <div className="shrink-0 p-2.5 bg-[#232A3B] border-b border-[#44506B] grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={() => setTab('clues')}
-            className={`min-h-[44px] rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition ${
+            className={`min-h-[44px] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border transition ${
               tab === 'clues'
-                ? 'bg-[#D4AF37]/20 border-[#D4AF37] text-[#F7F3E8]'
-                : 'bg-[#1A1D24] border-[#2B303E] text-[#949BA8]'
+                ? 'bg-[#EAC14D]/25 border-[#EAC14D] text-[#FCFBF7]'
+                : 'bg-[#2C3447] border-[#44506B] text-[#CBD3E3]'
             }`}
           >
-            <Lightbulb className="w-4 h-4 text-[#D4AF37]" />
+            <Lightbulb className="w-4 h-4 text-[#EAC14D]" />
             3-Card Clues ({evaluatedConstraints.length})
             {unresolvedCount > 0 && (
-              <span className="px-1.5 py-0.5 rounded-full bg-[#D4AF37] text-[#111318] font-mono-grid text-[10px] font-bold">
+              <span className="px-1.5 py-0.5 rounded-full bg-[#EAC14D] text-[#171C26] font-mono-grid text-[10px] font-extrabold">
                 {unresolvedCount}
               </span>
             )}
@@ -125,13 +125,13 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
           <button
             type="button"
             onClick={() => setTab('history')}
-            className={`min-h-[44px] rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition ${
+            className={`min-h-[44px] rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 border transition ${
               tab === 'history'
-                ? 'bg-[#D4AF37]/20 border-[#D4AF37] text-[#F7F3E8]'
-                : 'bg-[#1A1D24] border-[#2B303E] text-[#949BA8]'
+                ? 'bg-[#EAC14D]/25 border-[#EAC14D] text-[#FCFBF7]'
+                : 'bg-[#2C3447] border-[#44506B] text-[#CBD3E3]'
             }`}
           >
-            <Clock className="w-4 h-4 text-[#D4AF37]" />
+            <Clock className="w-4 h-4 text-[#EAC14D]" />
             Turn History ({turns.length})
           </button>
         </div>
@@ -140,15 +140,15 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
         <div className="flex-1 overflow-y-auto noir-scroll p-4 space-y-3 safe-pb">
           {tab === 'clues' ? (
             evaluatedConstraints.length === 0 ? (
-              <div className="text-center py-10 space-y-2 text-[#949BA8]">
-                <Lightbulb className="w-8 h-8 text-[#D4AF37]/50 mx-auto" />
-                <p className="text-sm font-medium text-[#C8C2B4]">
+              <div className="text-center py-10 space-y-2 text-[#CBD3E3]">
+                <Lightbulb className="w-8 h-8 text-[#EAC14D]/70 mx-auto" />
+                <p className="text-sm font-bold text-[#FCFBF7]">
                   No 3-card constraints recorded yet
                 </p>
-                <p className="text-xs max-w-xs mx-auto">
+                <p className="text-xs max-w-xs mx-auto leading-relaxed">
                   Whenever one player shows a card privately to another player, log it
-                  with <strong>+ Log Suggestion</strong> and the deduction engine tracks
-                  it automatically.
+                  with <strong>Log Suggestion</strong> and the deduction engine tracks it
+                  automatically.
                 </p>
               </div>
             ) : (
@@ -161,37 +161,37 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                     key={con.id}
                     className={`rounded-2xl border p-3.5 space-y-2.5 ${
                       con.status === 'deduced'
-                        ? 'bg-[#10B981]/10 border-[#10B981]/50'
+                        ? 'bg-[#10B981]/18 border-[#34D399]'
                         : con.status === 'satisfied'
-                          ? 'bg-[#1A1D24]/70 border-[#2B303E]'
+                          ? 'bg-[#2C3447] border-[#44506B]'
                           : con.status === 'contradiction'
-                            ? 'bg-[#B91C1C]/15 border-[#B91C1C]'
-                            : 'bg-[#1A1D24] border-[#D4AF37]/35'
+                            ? 'bg-[#DC2626]/22 border-[#F87171]'
+                            : 'bg-[#2C3447] border-[#EAC14D]/55'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="font-mono-grid text-[10px] font-bold px-2 py-0.5 rounded bg-[#111318] border border-[#2B303E] text-[#D4AF37]">
+                        <span className="font-mono-grid text-[10px] font-bold px-2 py-0.5 rounded bg-[#222836] border border-[#44506B] text-[#F5D36C]">
                           TURN #{con.turnNumber}
                         </span>
-                        <span className="text-xs font-semibold text-[#F3EFE6] truncate">
+                        <span className="text-xs font-bold text-[#FCFBF7] truncate">
                           {shower?.name ?? 'Player'} showed {suggester?.name ?? 'Player'}
                         </span>
                       </div>
 
                       <div className="flex items-center gap-1.5 shrink-0">
                         {con.status === 'deduced' && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#10B981]/20 text-[#10B981] font-mono-grid text-[10px] font-bold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#10B981]/25 text-[#A7F3D0] font-mono-grid text-[10px] font-bold">
                             <Sparkles className="w-3 h-3" /> DEDUCED
                           </span>
                         )}
                         {con.status === 'satisfied' && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#10B981]/15 text-[#6EE7B7] font-mono-grid text-[10px] font-semibold">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#10B981]/20 text-[#A7F3D0] font-mono-grid text-[10px] font-semibold">
                             <CheckCircle2 className="w-3 h-3" /> KNOWN
                           </span>
                         )}
                         {con.status === 'unresolved' && (
-                          <span className="px-2 py-0.5 rounded-full bg-[#D4AF37]/20 text-[#D4AF37] font-mono-grid text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded-full bg-[#EAC14D]/25 text-[#FEF08A] font-mono-grid text-[10px] font-bold">
                             {con.remainingCardIds.length} POSSIBLE
                           </span>
                         )}
@@ -199,7 +199,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                           type="button"
                           onClick={() => onDeleteConstraint(con.id)}
                           aria-label="Delete clue"
-                          className="w-8 h-8 rounded-lg flex items-center justify-center text-[#7D8594] hover:text-[#F87171]"
+                          className="w-8 h-8 rounded-lg flex items-center justify-center text-[#BAC4D8] hover:text-[#FCA5A5]"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -216,12 +216,12 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                         return (
                           <div
                             key={cid}
-                            className={`px-2.5 py-2 rounded-xl border text-xs font-medium text-center truncate ${
+                            className={`px-2.5 py-2 rounded-xl border text-xs font-semibold text-center truncate ${
                               isConfirmed
-                                ? 'bg-[#10B981]/20 border-[#10B981] text-[#ECFDF5] font-bold'
+                                ? 'bg-[#10B981]/25 border-[#34D399] text-[#FCFBF7] font-bold'
                                 : isEliminated
-                                  ? 'bg-[#111318]/70 border-[#2B303E] text-[#666E7E] line-through'
-                                  : 'bg-[#111318] border-[#D4AF37]/40 text-[#F3EFE6]'
+                                  ? 'bg-[#202636] border-[#3E4963] text-[#8E9AB2] line-through'
+                                  : 'bg-[#222836] border-[#EAC14D]/55 text-[#FCFBF7]'
                             }`}
                           >
                             {isConfirmed ? `✓ ${getCardName(cid)}` : getCardName(cid)}
@@ -234,12 +234,12 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
               })
             )
           ) : turns.length === 0 ? (
-            <div className="text-center py-10 space-y-2 text-[#949BA8]">
-              <Clock className="w-8 h-8 text-[#D4AF37]/50 mx-auto" />
-              <p className="text-sm font-medium text-[#C8C2B4]">No turns logged yet</p>
-              <p className="text-xs max-w-xs mx-auto">
-                Tap <strong>+ Log Suggestion</strong> at the bottom of the screen to
-                record each player&apos;s turn.
+            <div className="text-center py-10 space-y-2 text-[#CBD3E3]">
+              <Clock className="w-8 h-8 text-[#EAC14D]/70 mx-auto" />
+              <p className="text-sm font-bold text-[#FCFBF7]">No turns logged yet</p>
+              <p className="text-xs max-w-xs mx-auto leading-relaxed">
+                Tap <strong>Log Suggestion</strong> at the bottom of the screen to record
+                each player&apos;s turn.
               </p>
             </div>
           ) : (
@@ -251,13 +251,13 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
               return (
                 <div
                   key={turn.id}
-                  className="rounded-2xl bg-[#1A1D24] border border-[#2B303E] p-3.5 space-y-2"
+                  className="rounded-2xl bg-[#2C3447] border border-[#44506B] p-3.5 space-y-2"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-mono-grid text-[10px] font-bold px-2 py-0.5 rounded bg-[#111318] border border-[#2B303E] text-[#D4AF37]">
+                    <span className="font-mono-grid text-[10px] font-bold px-2 py-0.5 rounded bg-[#222836] border border-[#44506B] text-[#F5D36C]">
                       TURN #{turn.turnNumber}
                     </span>
-                    <span className="text-[10px] text-[#7D8594]">
+                    <span className="text-[11px] font-medium text-[#CBD3E3]">
                       {new Date(turn.timestamp).toLocaleTimeString([], {
                         hour: '2-digit',
                         minute: '2-digit',
@@ -265,12 +265,12 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                     </span>
                   </div>
 
-                  <p className="text-xs sm:text-sm text-[#F3EFE6] leading-snug">
+                  <p className="text-xs sm:text-sm font-medium text-[#FCFBF7] leading-snug">
                     {turn.summary}
                   </p>
 
                   {passedNames.length > 0 && (
-                    <div className="text-[11px] text-[#F87171]">
+                    <div className="text-xs font-medium text-[#FCA5A5]">
                       Passed (❌): {passedNames.join(', ')}
                     </div>
                   )}
@@ -280,9 +280,9 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
                       {turn.deductionMessages.map((msg, i) => (
                         <div
                           key={i}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#D4AF37]/15 border border-[#D4AF37]/45 text-[11px] font-semibold text-[#F3D97D] mr-1"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EAC14D]/22 border border-[#EAC14D]/65 text-xs font-bold text-[#FEF08A] mr-1"
                         >
-                          <Sparkles className="w-3 h-3 text-[#D4AF37] shrink-0" />
+                          <Sparkles className="w-3 h-3 text-[#EAC14D] shrink-0" />
                           {msg}
                         </div>
                       ))}

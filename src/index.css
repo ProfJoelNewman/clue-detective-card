@@ -2,15 +2,15 @@
 
 @layer base {
   :root {
-    --noir-bg: #111318;
-    --noir-surface: #1A1D24;
-    --noir-elevated: #222631;
-    --noir-border: #2B303E;
-    --noir-gold: #D4AF37;
-    --noir-crimson: #B91C1C;
+    --noir-bg: #222836;
+    --noir-surface: #2C3447;
+    --noir-elevated: #343D52;
+    --noir-border: #44506B;
+    --noir-gold: #EAC14D;
+    --noir-crimson: #DC2626;
     --noir-emerald: #10B981;
-    --noir-text: #F3EFE6;
-    --noir-muted: #949BA8;
+    --noir-text: #FCFBF7;
+    --noir-muted: #CBD3E3;
   }
 
   * {
@@ -22,8 +22,8 @@
   body {
     margin: 0;
     padding: 0;
-    background-color: #111318;
-    color: #F3EFE6;
+    background-color: #222836;
+    color: #FCFBF7;
     font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     overflow-x: hidden;
     overscroll-behavior-y: none;
@@ -48,21 +48,21 @@
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Ambient Tudor Mansion candlelight gradient */
+/* Lighter Warm Tudor Slate ambient candlelight background */
 .noir-ambient-bg {
-  background-color: #111318;
+  background-color: #222836;
   background-image:
-    radial-gradient(ellipse 80% 35% at 50% 0%, rgba(212, 175, 55, 0.08), transparent 70%),
-    radial-gradient(ellipse 60% 40% at 90% 100%, rgba(185, 28, 28, 0.05), transparent 70%);
+    radial-gradient(ellipse 85% 40% at 50% 0%, rgba(234, 193, 77, 0.14), transparent 72%),
+    radial-gradient(ellipse 65% 45% at 90% 100%, rgba(52, 211, 153, 0.06), transparent 70%);
 }
 
 /* Glowing gold Ready-to-Accuse pulse */
 @keyframes brassGlow {
   0%, 100% {
-    box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.55), 0 0 14px rgba(212, 175, 55, 0.22);
+    box-shadow: 0 0 0 1px rgba(234, 193, 77, 0.65), 0 0 14px rgba(234, 193, 77, 0.25);
   }
   50% {
-    box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.9), 0 0 22px rgba(212, 175, 55, 0.42);
+    box-shadow: 0 0 0 1.5px rgba(248, 223, 139, 0.95), 0 0 22px rgba(234, 193, 77, 0.48);
   }
 }
 
@@ -70,18 +70,18 @@
   animation: brassGlow 2.6s ease-in-out infinite;
 }
 
-/* Subtle custom scrollbars for grid */
+/* Crisp custom scrollbars for grid */
 .noir-scroll::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 .noir-scroll::-webkit-scrollbar-track {
-  background: #111318;
+  background: #222836;
 }
 
 .noir-scroll::-webkit-scrollbar-thumb {
-  background: #2C3140;
+  background: #485470;
   border-radius: 999px;
 }
 

@@ -47,24 +47,24 @@ export const EnvelopeBar: React.FC<EnvelopeBarProps> = ({
   return (
     <section
       aria-label="Confidential Envelope Summary"
-      className="shrink-0 bg-[#161922] border-b border-[#2B303E] px-2.5 py-2"
+      className="shrink-0 bg-[#2A3245] border-b border-[#44506B] px-2.5 py-2"
     >
       <div className="max-w-4xl mx-auto space-y-2">
         {/* Full Case Solved Banner */}
         {envelope.isCaseSolved && (
-          <div className="ready-accuse-glow rounded-xl bg-gradient-to-r from-[#10B981]/20 via-[#D4AF37]/20 to-[#10B981]/20 border border-[#D4AF37] px-3 py-2 flex items-center justify-between gap-2">
+          <div className="ready-accuse-glow rounded-xl bg-gradient-to-r from-[#10B981]/25 via-[#EAC14D]/25 to-[#10B981]/25 border border-[#EAC14D] px-3 py-2 flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-[10px] font-mono-grid font-bold uppercase tracking-widest text-[#D4AF37]">
+              <div className="flex items-center gap-1.5 text-[11px] font-mono-grid font-bold uppercase tracking-widest text-[#FDE68A]">
                 <Award className="w-3.5 h-3.5 shrink-0" />
                 Confidential Envelope Solved • Ready to Accuse
               </div>
-              <div className="text-xs sm:text-sm font-semibold text-[#ECFDF5] truncate">
+              <div className="text-xs sm:text-sm font-bold text-[#FCFBF7] truncate">
                 {getCardName(envelope.suspect.confirmedCardId)} •{' '}
                 {getCardName(envelope.weapon.confirmedCardId)} •{' '}
                 {getCardName(envelope.room.confirmedCardId)}
               </div>
             </div>
-            <Sparkles className="w-5 h-5 text-[#D4AF37] shrink-0" />
+            <Sparkles className="w-5 h-5 text-[#EAC14D] shrink-0" />
           </div>
         )}
 
@@ -84,22 +84,22 @@ export const EnvelopeBar: React.FC<EnvelopeBarProps> = ({
                     cur === summary.category ? null : summary.category,
                   )
                 }
-                className={`min-h-[58px] rounded-xl px-2.5 py-1.5 text-left border transition flex flex-col justify-between ${
+                className={`min-h-[60px] rounded-xl px-2.5 py-1.5 text-left border transition flex flex-col justify-between ${
                   solved
-                    ? 'ready-accuse-glow bg-gradient-to-br from-[#1D2420] via-[#1B211E] to-[#262114] border-[#D4AF37]'
-                    : 'bg-[#1A1D24] border-[#2B303E] hover:border-[#3D4457]'
+                    ? 'ready-accuse-glow bg-gradient-to-br from-[#233D36] via-[#273838] to-[#3B3322] border-[#EAC14D]'
+                    : 'bg-[#323B50] border-[#4A5775] hover:border-[#607094]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-1 w-full">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#949BA8] flex items-center gap-1 truncate">
-                    <FileLock2 className="w-3 h-3 text-[#D4AF37] shrink-0" />
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#DCE2EE] flex items-center gap-1 truncate">
+                    <FileLock2 className="w-3 h-3 text-[#EAC14D] shrink-0" />
                     {LABELS[summary.category].singular}
                   </span>
                   <span
-                    className={`font-mono-grid text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                    className={`font-mono-grid text-[11px] font-bold px-1.5 py-0.5 rounded ${
                       solved
-                        ? 'bg-[#10B981]/20 text-[#10B981]'
-                        : 'bg-[#111318] text-[#C8C2B4]'
+                        ? 'bg-[#10B981]/30 text-[#A7F3D0]'
+                        : 'bg-[#222836] text-[#E6ECF5]'
                     }`}
                   >
                     {count}/{summary.totalCount}
@@ -108,20 +108,20 @@ export const EnvelopeBar: React.FC<EnvelopeBarProps> = ({
 
                 {solved ? (
                   <div className="mt-0.5 space-y-0.5 w-full">
-                    <div className="text-xs font-bold text-[#10B981] truncate flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-[#10B981]" />
+                    <div className="text-xs font-bold text-[#6EE7B7] truncate flex items-center gap-1">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-[#34D399]" />
                       <span className="truncate">{solvedName}</span>
                     </div>
-                    <div className="inline-block px-1.5 py-[1px] rounded bg-[#D4AF37] text-[#111318] font-mono-grid text-[9px] font-extrabold tracking-wider uppercase leading-tight">
+                    <div className="inline-block px-1.5 py-[1px] rounded bg-[#EAC14D] text-[#171C26] font-mono-grid text-[9px] font-extrabold tracking-wider uppercase leading-tight">
                       READY TO ACCUSE
                     </div>
                   </div>
                 ) : (
                   <div className="mt-1 flex items-baseline justify-between">
-                    <span className="font-mono-grid text-xs font-semibold text-[#F3EFE6]">
+                    <span className="font-mono-grid text-xs font-bold text-[#FCFBF7]">
                       {count} left
                     </span>
-                    <span className="text-[10px] text-[#949BA8]">View</span>
+                    <span className="text-[11px] font-medium text-[#CBD3E3]">Tap</span>
                   </div>
                 )}
               </button>
@@ -129,18 +129,18 @@ export const EnvelopeBar: React.FC<EnvelopeBarProps> = ({
           })}
         </div>
 
-        {/* Contradiction Alert Bar (if mis-marked pass creates impossible state) */}
+        {/* Contradiction Alert Bar */}
         {contradictions.length > 0 && (
-          <div className="rounded-xl bg-[#B91C1C]/20 border border-[#B91C1C] px-3 py-2 flex items-center justify-between gap-2 text-xs text-[#FECACA]">
+          <div className="rounded-xl bg-[#DC2626]/25 border border-[#F87171] px-3 py-2 flex items-center justify-between gap-2 text-xs text-[#FEE2E2]">
             <div className="flex items-start gap-2 min-w-0">
-              <AlertTriangle className="w-4 h-4 text-[#F87171] shrink-0 mt-0.5" />
-              <span className="leading-snug">{contradictions[0]}</span>
+              <AlertTriangle className="w-4 h-4 text-[#FCA5A5] shrink-0 mt-0.5" />
+              <span className="leading-snug font-medium">{contradictions[0]}</span>
             </div>
             {canUndo && (
               <button
                 type="button"
                 onClick={onUndo}
-                className="shrink-0 min-h-[36px] px-3 rounded-lg bg-[#B91C1C] text-white font-semibold text-xs"
+                className="shrink-0 min-h-[36px] px-3 rounded-lg bg-[#DC2626] text-white font-bold text-xs"
               >
                 Undo
               </button>
@@ -150,16 +150,16 @@ export const EnvelopeBar: React.FC<EnvelopeBarProps> = ({
 
         {/* Expandable Candidate Inspector */}
         {inspectCategory && inspectedSummary && (
-          <div className="rounded-xl bg-[#111318] border border-[#D4AF37]/40 p-3 space-y-2">
+          <div className="rounded-xl bg-[#222836] border border-[#EAC14D]/60 p-3 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#D4AF37] uppercase tracking-wider">
+              <span className="text-xs font-bold text-[#EAC14D] uppercase tracking-wider">
                 Remaining {LABELS[inspectCategory].plural} ({inspectedCandidates.length})
               </span>
               <button
                 type="button"
                 onClick={() => setInspectCategory(null)}
                 aria-label="Close envelope candidates"
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-[#949BA8] hover:text-white"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-[#CBD3E3] hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -170,10 +170,10 @@ export const EnvelopeBar: React.FC<EnvelopeBarProps> = ({
                 return (
                   <span
                     key={c.id}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-medium border ${
+                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${
                       isConfirmed
-                        ? 'bg-[#10B981]/20 border-[#10B981] text-[#ECFDF5] font-bold'
-                        : 'bg-[#1A1D24] border-[#2B303E] text-[#F3EFE6]'
+                        ? 'bg-[#10B981]/25 border-[#34D399] text-[#ECFDF5] font-bold'
+                        : 'bg-[#2E374B] border-[#4A5775] text-[#FCFBF7]'
                     }`}
                   >
                     {isConfirmed ? `★ ${c.name}` : c.name}

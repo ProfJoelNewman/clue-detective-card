@@ -5,7 +5,9 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  Download,
   Plus,
+  QrCode,
   RotateCcw,
   ShieldCheck,
   Sparkles,
@@ -23,6 +25,9 @@ import {
 interface SetupScreenProps {
   initialConfig: GameConfig;
   hasActiveGame: boolean;
+  canNativeInstall: boolean;
+  isInstalled: boolean;
+  onOpenShareInstall: () => void;
   onStartGame: (config: GameConfig) => void;
   onResumeGame?: () => void;
 }
@@ -36,6 +41,9 @@ const CATEGORY_TITLES: Record<CardCategory, string> = {
 export const SetupScreen: React.FC<SetupScreenProps> = ({
   initialConfig,
   hasActiveGame,
+  canNativeInstall,
+  isInstalled,
+  onOpenShareInstall,
   onStartGame,
   onResumeGame,
 }) => {
@@ -84,9 +92,10 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
           ? {
               ...p,
               name,
-              initials: p.isMe && name.trim().toLowerCase() === 'me'
-                ? 'ME'
-                : computeInitials(name, `P${idx + 1}`),
+              initials:
+                p.isMe && name.trim().toLowerCase() === 'me'
+                  ? 'ME'
+                  : computeInitials(name, `P${idx + 1}`),
             }
           : p,
       ),
@@ -115,7 +124,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
     if (players.length >= 6) return;
     const usedColors = new Set(players.map((p) => p.color));
     const availableColor =
-      TOKEN_COLORS.find((c) => !usedColors.has(c.hex))?.hex ?? '#D4AF37';
+      TOKEN_COLORS.find((c) => !usedColors.has(c.hex))?.hex ?? '#EAC14D';
     const nextNum = players.length + 1;
     const newId = `p-${Date.now().toString(36)}`;
     setPlayers((prev) => [
@@ -197,7 +206,6 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
       name: c.name.trim() || `Card ${idx + 1}`,
     }));
 
-    // Keep Me's cardCount synced if card counts are enabled and starting hand is selected
     const meIdx = sanitizedPlayers.findIndex((p) => p.isMe);
     if (
       meIdx >= 0 &&
@@ -229,46 +237,66 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
   }, [cards]);
 
   return (
-    <div className="min-h-[100dvh] noir-ambient-bg text-[#F3EFE6] flex flex-col">
-      <div className="max-w-xl w-full mx-auto px-4 pt-6 pb-32 space-y-6 safe-pt">
-        {/* Mansion Noir Masthead */}
-        <header className="text-center space-y-2 border-b border-[#D4AF37]/25 pb-5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1A1D24] border border-[#D4AF37]/35 text-[#D4AF37] text-[11px] font-semibold tracking-[0.2em] uppercase">
+    <div className="min-h-[100dvh] noir-ambient-bg text-[#FCFBF7] flex flex-col">
+      <div className="max-w-xl w-full mx-auto px-4 pt-5 pb-32 space-y-5 safe-pt">
+        {/* Mansion Masthead + Share QR / Install App Bar */}
+        <header className="text-center space-y-2.5 border-b border-[#EAC14D]/35 pb-5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#2C3447] border border-[#EAC14D]/50 text-[#F5D36C] text-[11px] font-bold tracking-[0.18em] uppercase">
             <Sparkles className="w-3.5 h-3.5" />
             Tudor Mansion Case File
           </div>
-          <h1 className="font-serif-editorial text-3xl sm:text-4xl font-bold tracking-tight text-[#F7F3E8]">
+          <h1 className="font-serif-editorial text-3xl sm:text-4xl font-bold tracking-tight text-[#FCFBF7]">
             Clue Detective Card
           </h1>
-          <p className="text-xs sm:text-sm text-[#949BA8] max-w-sm mx-auto">
-            Configure your edition, table turn order, and starting hand. Everything saves
-            automatically on your phone.
+          <p className="text-xs sm:text-sm text-[#DCE2EE] max-w-sm mx-auto leading-relaxed">
+            Configure your edition, table turn order, and starting hand. Auto-saves on
+            your phone and works offline.
           </p>
-          {hasActiveGame && onResumeGame && (
-            <div className="pt-2">
+
+          {/* Prominent QR Code Share & PWA Install Action Pill */}
+          <div className="pt-1 flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenShareInstall}
+              className="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-xl bg-[#2C3447] border border-[#EAC14D]/65 text-[#FCFBF7] text-xs font-bold hover:bg-[#343E54] shadow-sm transition"
+            >
+              {canNativeInstall && !isInstalled ? (
+                <>
+                  <Download className="w-4 h-4 text-[#EAC14D]" />
+                  Install App &amp; Share QR Code
+                </>
+              ) : (
+                <>
+                  <QrCode className="w-4 h-4 text-[#EAC14D]" />
+                  Share QR Code / Install App
+                </>
+              )}
+            </button>
+
+            {hasActiveGame && onResumeGame && (
               <button
                 type="button"
                 onClick={onResumeGame}
-                className="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-xl bg-[#1A1D24] border border-[#D4AF37]/40 text-[#D4AF37] text-xs font-semibold hover:bg-[#222631] transition"
+                className="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-xl bg-[#222836] border border-[#4A5775] text-[#F5D36C] text-xs font-bold hover:bg-[#2E374B] transition"
               >
-                ← Return to Active Game Without Resetting
+                ← Return to Active Game
               </button>
-            </div>
-          )}
+            )}
+          </div>
         </header>
 
         {/* Section 1: Edition & Card Deck */}
-        <section className="bg-[#1A1D24] border border-[#2B303E] rounded-2xl p-4 space-y-4 shadow-lg shadow-black/30">
+        <section className="bg-[#2C3447] border border-[#44506B] rounded-2xl p-4 space-y-4 shadow-lg shadow-black/20">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="font-serif-editorial text-lg font-semibold text-[#F3EFE6]">
+              <h2 className="font-serif-editorial text-lg font-bold text-[#FCFBF7]">
                 1. Card Deck Edition
               </h2>
-              <p className="text-xs text-[#949BA8]">
+              <p className="text-xs text-[#CBD3E3]">
                 21-card mansion deck (6 Suspects • 6 Weapons • 9 Rooms)
               </p>
             </div>
-            <span className="font-mono-grid text-xs px-2.5 py-1 rounded-md bg-[#111318] border border-[#2B303E] text-[#D4AF37]">
+            <span className="font-mono-grid text-xs font-bold px-2.5 py-1 rounded-md bg-[#222836] border border-[#44506B] text-[#F5D36C]">
               21 CARDS
             </span>
           </div>
@@ -287,17 +315,17 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                   key={opt.id}
                   type="button"
                   onClick={() => handleEditionSwitch(opt.id)}
-                  className={`min-h-[54px] rounded-xl px-2.5 py-2 text-left border transition flex flex-col justify-center ${
+                  className={`min-h-[56px] rounded-xl px-2.5 py-2 text-left border transition flex flex-col justify-center ${
                     active
-                      ? 'bg-[#D4AF37]/15 border-[#D4AF37] text-[#F7F3E8] shadow-[0_0_15px_rgba(212,175,55,0.18)]'
-                      : 'bg-[#111318]/80 border-[#2B303E] text-[#949BA8] hover:border-[#3E4558]'
+                      ? 'bg-[#EAC14D]/22 border-[#EAC14D] text-[#FCFBF7] shadow-[0_0_15px_rgba(234,193,77,0.2)]'
+                      : 'bg-[#222836] border-[#44506B] text-[#CBD3E3] hover:border-[#5D6D8F]'
                   }`}
                 >
-                  <span className="text-xs sm:text-sm font-semibold flex items-center justify-between">
+                  <span className="text-xs sm:text-sm font-bold flex items-center justify-between">
                     {opt.title}
-                    {active && <Check className="w-3.5 h-3.5 text-[#D4AF37]" />}
+                    {active && <Check className="w-3.5 h-3.5 text-[#EAC14D]" />}
                   </span>
-                  <span className="text-[11px] opacity-80 truncate">{opt.sub}</span>
+                  <span className="text-[11px] text-[#DCE2EE] truncate">{opt.sub}</span>
                 </button>
               );
             })}
@@ -306,31 +334,31 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
           <button
             type="button"
             onClick={() => setShowCustomDeckEditor((v) => !v)}
-            className="w-full min-h-[44px] px-3 rounded-xl bg-[#111318]/70 border border-[#2B303E] text-xs text-[#C8C2B4] flex items-center justify-between hover:border-[#D4AF37]/40 transition"
+            className="w-full min-h-[44px] px-3 rounded-xl bg-[#222836] border border-[#44506B] text-xs font-medium text-[#E6ECF5] flex items-center justify-between hover:border-[#EAC14D]/55 transition"
           >
             <span>Customize individual card names</span>
             {showCustomDeckEditor ? (
-              <ChevronUp className="w-4 h-4 text-[#D4AF37]" />
+              <ChevronUp className="w-4 h-4 text-[#EAC14D]" />
             ) : (
-              <ChevronDown className="w-4 h-4 text-[#949BA8]" />
+              <ChevronDown className="w-4 h-4 text-[#CBD3E3]" />
             )}
           </button>
 
           {showCustomDeckEditor && (
-            <div className="space-y-4 pt-1 border-t border-[#2B303E]">
-              <div className="flex items-center justify-between text-xs text-[#949BA8]">
+            <div className="space-y-4 pt-2 border-t border-[#44506B]">
+              <div className="flex items-center justify-between text-xs text-[#CBD3E3]">
                 <span>Tap any card below to rename for themed Clue editions:</span>
                 <button
                   type="button"
                   onClick={() => handleEditionSwitch('classic')}
-                  className="inline-flex items-center gap-1 text-[#D4AF37] hover:underline min-h-[36px] px-2"
+                  className="inline-flex items-center gap-1 text-[#F5D36C] font-semibold hover:underline min-h-[36px] px-2"
                 >
                   <RotateCcw className="w-3 h-3" /> Reset Classic
                 </button>
               </div>
               {(['suspect', 'weapon', 'room'] as const).map((cat) => (
                 <div key={cat} className="space-y-2">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#D4AF37]">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#F5D36C]">
                     {CATEGORY_TITLES[cat]}
                   </h3>
                   <div className="grid grid-cols-2 gap-2">
@@ -341,7 +369,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                         value={card.name}
                         onChange={(e) => handleCardRename(card.id, e.target.value)}
                         aria-label={`Rename ${card.name}`}
-                        className="min-h-[44px] px-3 rounded-lg bg-[#111318] border border-[#2B303E] text-xs text-[#F3EFE6] focus:outline-none focus:border-[#D4AF37]"
+                        className="min-h-[44px] px-3 rounded-lg bg-[#1E2432] border border-[#44506B] text-xs font-medium text-[#FCFBF7] focus:outline-none focus:border-[#EAC14D]"
                       />
                     ))}
                   </div>
@@ -352,18 +380,18 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
         </section>
 
         {/* Section 2: Players & Clockwise Turn Order */}
-        <section className="bg-[#1A1D24] border border-[#2B303E] rounded-2xl p-4 space-y-4 shadow-lg shadow-black/30">
+        <section className="bg-[#2C3447] border border-[#44506B] rounded-2xl p-4 space-y-4 shadow-lg shadow-black/20">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="font-serif-editorial text-lg font-semibold text-[#F3EFE6] flex items-center gap-2">
-                <Users className="w-4 h-4 text-[#D4AF37]" />
+              <h2 className="font-serif-editorial text-lg font-bold text-[#FCFBF7] flex items-center gap-2">
+                <Users className="w-4 h-4 text-[#EAC14D]" />
                 2. Players &amp; Turn Order
               </h2>
-              <p className="text-xs text-[#949BA8]">
+              <p className="text-xs text-[#CBD3E3]">
                 Arrange clockwise around the table (2–6 players). Tap dot for token color.
               </p>
             </div>
-            <span className="font-mono-grid text-xs px-2.5 py-1 rounded-md bg-[#111318] border border-[#2B303E] text-[#D4AF37]">
+            <span className="font-mono-grid text-xs font-bold px-2.5 py-1 rounded-md bg-[#222836] border border-[#44506B] text-[#F5D36C]">
               {players.length} / 6
             </span>
           </div>
@@ -372,10 +400,10 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
             {players.map((player, index) => (
               <div
                 key={player.id}
-                className="rounded-xl bg-[#111318] border border-[#2B303E] p-2.5 space-y-2"
+                className="rounded-xl bg-[#222836] border border-[#44506B] p-2.5 space-y-2"
               >
                 <div className="flex items-center gap-2">
-                  <span className="font-mono-grid text-[11px] text-[#949BA8] w-5 text-center shrink-0">
+                  <span className="font-mono-grid text-xs font-semibold text-[#CBD3E3] w-5 text-center shrink-0">
                     #{index + 1}
                   </span>
 
@@ -388,10 +416,10 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                       )
                     }
                     aria-label={`Token color for ${player.name}`}
-                    className="w-11 h-11 rounded-xl bg-[#1A1D24] border border-[#2B303E] flex items-center justify-center shrink-0 hover:border-[#D4AF37]/60"
+                    className="w-11 h-11 rounded-xl bg-[#2C3447] border border-[#4A5775] flex items-center justify-center shrink-0 hover:border-[#EAC14D]"
                   >
                     <span
-                      className="w-5 h-5 rounded-full ring-2 ring-white/20"
+                      className="w-5 h-5 rounded-full ring-2 ring-white/30"
                       style={{ backgroundColor: player.color }}
                     />
                   </button>
@@ -403,10 +431,10 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                       value={player.name}
                       onChange={(e) => handlePlayerNameChange(player.id, e.target.value)}
                       placeholder={player.isMe ? 'Your Name (Me)' : `Player ${index + 1}`}
-                      className="w-full min-h-[44px] pl-3 pr-14 rounded-xl bg-[#1A1D24] border border-[#2B303E] text-sm font-medium text-[#F3EFE6] focus:outline-none focus:border-[#D4AF37]"
+                      className="w-full min-h-[44px] pl-3 pr-14 rounded-xl bg-[#2C3447] border border-[#4A5775] text-sm font-semibold text-[#FCFBF7] focus:outline-none focus:border-[#EAC14D]"
                     />
                     {player.isMe && (
-                      <span className="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded bg-[#D4AF37]/20 border border-[#D4AF37]/50 text-[#D4AF37] font-mono-grid text-[10px] font-bold">
+                      <span className="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded bg-[#EAC14D]/25 border border-[#EAC14D]/70 text-[#FDE68A] font-mono-grid text-[10px] font-bold">
                         YOU
                       </span>
                     )}
@@ -419,7 +447,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                       disabled={index === 0}
                       onClick={() => handleMovePlayer(index, -1)}
                       aria-label={`Move ${player.name} earlier in turn order`}
-                      className="w-11 h-11 rounded-xl bg-[#1A1D24] border border-[#2B303E] flex items-center justify-center text-[#C8C2B4] disabled:opacity-30 hover:border-[#D4AF37]/40"
+                      className="w-11 h-11 rounded-xl bg-[#2C3447] border border-[#4A5775] flex items-center justify-center text-[#E6ECF5] disabled:opacity-35 hover:border-[#EAC14D]/60"
                     >
                       <ArrowUp className="w-4 h-4" />
                     </button>
@@ -428,7 +456,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                       disabled={index === players.length - 1}
                       onClick={() => handleMovePlayer(index, 1)}
                       aria-label={`Move ${player.name} later in turn order`}
-                      className="w-11 h-11 rounded-xl bg-[#1A1D24] border border-[#2B303E] flex items-center justify-center text-[#C8C2B4] disabled:opacity-30 hover:border-[#D4AF37]/40"
+                      className="w-11 h-11 rounded-xl bg-[#2C3447] border border-[#4A5775] flex items-center justify-center text-[#E6ECF5] disabled:opacity-35 hover:border-[#EAC14D]/60"
                     >
                       <ArrowDown className="w-4 h-4" />
                     </button>
@@ -437,7 +465,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                         type="button"
                         onClick={() => handleRemovePlayer(player.id)}
                         aria-label={`Remove ${player.name}`}
-                        className="w-11 h-11 rounded-xl bg-[#1A1D24] border border-[#B91C1C]/35 flex items-center justify-center text-[#F87171] hover:bg-[#B91C1C]/20"
+                        className="w-11 h-11 rounded-xl bg-[#2C3447] border border-[#F87171]/50 flex items-center justify-center text-[#FCA5A5] hover:bg-[#DC2626]/25"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -456,8 +484,8 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                         title={swatch.label}
                         className={`w-9 h-9 rounded-full flex items-center justify-center border-2 transition ${
                           player.color === swatch.hex
-                            ? 'border-[#F3EFE6] scale-110'
-                            : 'border-transparent opacity-80 hover:opacity-100'
+                            ? 'border-white scale-110'
+                            : 'border-transparent opacity-85 hover:opacity-100'
                         }`}
                         style={{ backgroundColor: swatch.hex }}
                       >
@@ -471,23 +499,23 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
 
                 {/* Optional Dealt Card Count Row */}
                 {showCardCounts && (
-                  <div className="flex items-center justify-between pl-7 pt-1 text-xs text-[#949BA8]">
+                  <div className="flex items-center justify-between pl-7 pt-1 text-xs text-[#DCE2EE]">
                     <span>Cards dealt to {player.name || 'player'}:</span>
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => handleStepCardCount(player.id, -1)}
-                        className="w-9 h-9 rounded-lg bg-[#1A1D24] border border-[#2B303E] font-mono-grid text-sm text-[#F3EFE6]"
+                        className="w-9 h-9 rounded-lg bg-[#2C3447] border border-[#4A5775] font-mono-grid text-sm font-bold text-[#FCFBF7]"
                       >
                         -
                       </button>
-                      <span className="font-mono-grid text-sm font-semibold w-8 text-center text-[#D4AF37]">
+                      <span className="font-mono-grid text-sm font-bold w-8 text-center text-[#F5D36C]">
                         {typeof player.cardCount === 'number' ? player.cardCount : '—'}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleStepCardCount(player.id, 1)}
-                        className="w-9 h-9 rounded-lg bg-[#1A1D24] border border-[#2B303E] font-mono-grid text-sm text-[#F3EFE6]"
+                        className="w-9 h-9 rounded-lg bg-[#2C3447] border border-[#4A5775] font-mono-grid text-sm font-bold text-[#FCFBF7]"
                       >
                         +
                       </button>
@@ -503,7 +531,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
               <button
                 type="button"
                 onClick={handleAddPlayer}
-                className="flex-1 min-h-[46px] px-4 rounded-xl bg-[#111318] border border-dashed border-[#D4AF37]/50 text-[#D4AF37] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 hover:bg-[#D4AF37]/10 transition"
+                className="flex-1 min-h-[46px] px-4 rounded-xl bg-[#222836] border border-dashed border-[#EAC14D]/70 text-[#F5D36C] text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 hover:bg-[#EAC14D]/15 transition"
               >
                 <Plus className="w-4 h-4" /> Add Player
               </button>
@@ -519,10 +547,10 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                   setShowCardCounts(false);
                 }
               }}
-              className={`min-h-[46px] px-3.5 rounded-xl border text-xs font-medium transition ${
+              className={`min-h-[46px] px-3.5 rounded-xl border text-xs font-semibold transition ${
                 showCardCounts
-                  ? 'bg-[#D4AF37]/15 border-[#D4AF37]/60 text-[#D4AF37]'
-                  : 'bg-[#111318] border-[#2B303E] text-[#C8C2B4]'
+                  ? 'bg-[#EAC14D]/20 border-[#EAC14D] text-[#FDE68A]'
+                  : 'bg-[#222836] border-[#44506B] text-[#E6ECF5]'
               }`}
             >
               {showCardCounts ? 'Hide Card Counts' : 'Optional: Card Counts'}
@@ -530,12 +558,12 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
           </div>
 
           {showCardCounts && (
-            <div className="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-[#111318] border border-[#2B303E]">
-              <span className="text-[#949BA8]">
+            <div className="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-[#222836] border border-[#44506B]">
+              <span className="text-[#DCE2EE]">
                 Total dealt:{' '}
                 <strong
                   className={`font-mono-grid ${
-                    totalConfiguredCards === 18 ? 'text-[#10B981]' : 'text-[#D4AF37]'
+                    totalConfiguredCards === 18 ? 'text-[#6EE7B7]' : 'text-[#F5D36C]'
                   }`}
                 >
                   {totalConfiguredCards ?? 0} / 18
@@ -545,7 +573,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
               <button
                 type="button"
                 onClick={handleAutoDealCounts}
-                className="text-[#D4AF37] font-semibold hover:underline min-h-[32px] px-1"
+                className="text-[#F5D36C] font-bold hover:underline min-h-[32px] px-1"
               >
                 Auto-fill 18
               </button>
@@ -554,25 +582,25 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
         </section>
 
         {/* Section 3: My Starting Hand */}
-        <section className="bg-[#1A1D24] border border-[#2B303E] rounded-2xl p-4 space-y-4 shadow-lg shadow-black/30">
+        <section className="bg-[#2C3447] border border-[#44506B] rounded-2xl p-4 space-y-4 shadow-lg shadow-black/20">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="font-serif-editorial text-lg font-semibold text-[#F3EFE6]">
+              <h2 className="font-serif-editorial text-lg font-bold text-[#FCFBF7]">
                 3. My Starting Hand
               </h2>
-              <p className="text-xs text-[#949BA8]">
+              <p className="text-xs text-[#CBD3E3]">
                 Tap the cards dealt to you. They auto-mark ✅ for you and ❌ for everyone
                 else.
               </p>
             </div>
-            <span className="font-mono-grid text-xs px-2.5 py-1 rounded-md bg-[#10B981]/15 border border-[#10B981]/40 text-[#10B981] font-semibold">
+            <span className="font-mono-grid text-xs px-2.5 py-1 rounded-md bg-[#10B981]/25 border border-[#34D399]/70 text-[#A7F3D0] font-bold">
               {startingHandIds.length} SELECTED
             </span>
           </div>
 
           {(['suspect', 'weapon', 'room'] as const).map((cat) => (
             <div key={cat} className="space-y-2">
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#D4AF37]">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#F5D36C]">
                 {CATEGORY_TITLES[cat]}
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -583,15 +611,15 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                       key={card.id}
                       type="button"
                       onClick={() => toggleStartingCard(card.id)}
-                      className={`min-h-[46px] px-3 py-2 rounded-xl border text-left text-xs sm:text-sm font-medium flex items-center justify-between gap-2 transition ${
+                      className={`min-h-[46px] px-3 py-2 rounded-xl border text-left text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 transition ${
                         selected
-                          ? 'bg-[#10B981]/18 border-[#10B981] text-[#ECFDF5] shadow-[0_0_12px_rgba(16,185,129,0.2)]'
-                          : 'bg-[#111318] border-[#2B303E] text-[#C8C2B4] hover:border-[#3D4457]'
+                          ? 'bg-[#10B981]/28 border-[#34D399] text-[#FCFBF7] shadow-[0_0_12px_rgba(16,185,129,0.25)]'
+                          : 'bg-[#222836] border-[#44506B] text-[#E6ECF5] hover:border-[#5D6D8F]'
                       }`}
                     >
                       <span className="truncate">{card.name}</span>
                       {selected && (
-                        <span className="w-5 h-5 rounded-full bg-[#10B981] text-[#111318] flex items-center justify-center shrink-0">
+                        <span className="w-5 h-5 rounded-full bg-[#34D399] text-[#111827] flex items-center justify-center shrink-0">
                           <Check className="w-3.5 h-3.5 stroke-[3]" />
                         </span>
                       )}
@@ -603,18 +631,18 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
           ))}
 
           {/* Auto-cross unselected cards for Me */}
-          <label className="flex items-start gap-3 p-3 rounded-xl bg-[#111318] border border-[#2B303E] cursor-pointer">
+          <label className="flex items-start gap-3 p-3 rounded-xl bg-[#222836] border border-[#44506B] cursor-pointer">
             <input
               type="checkbox"
               checked={completeStartingHand}
               onChange={(e) => setCompleteStartingHand(e.target.checked)}
-              className="mt-0.5 w-5 h-5 accent-[#D4AF37] rounded shrink-0"
+              className="mt-0.5 w-5 h-5 accent-[#EAC14D] rounded shrink-0"
             />
             <div className="text-xs space-y-0.5">
-              <div className="font-semibold text-[#F3EFE6]">
+              <div className="font-bold text-[#FCFBF7]">
                 Mark remaining unselected cards as ❌ for Me
               </div>
-              <div className="text-[#949BA8]">
+              <div className="text-[#CBD3E3]">
                 Recommended when you select your complete starting hand above so cards you
                 don&apos;t hold are immediately ruled out for your column.
               </div>
@@ -624,12 +652,12 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
       </div>
 
       {/* Fixed Thumb-Zone Start CTA */}
-      <div className="fixed bottom-0 inset-x-0 z-40 bg-[#111318]/95 backdrop-blur-md border-t border-[#D4AF37]/25 px-4 pt-3 safe-pb">
+      <div className="fixed bottom-0 inset-x-0 z-40 bg-[#222836]/95 backdrop-blur-md border-t border-[#EAC14D]/40 px-4 pt-3 safe-pb">
         <div className="max-w-xl mx-auto">
           <button
             type="button"
             onClick={handleStart}
-            className="w-full min-h-[54px] rounded-2xl bg-gradient-to-r from-[#C89E2B] via-[#D4AF37] to-[#E5C453] text-[#111318] font-bold text-base shadow-[0_6px_24px_rgba(212,175,55,0.32)] flex items-center justify-center gap-2 active:scale-[0.99] transition"
+            className="w-full min-h-[54px] rounded-2xl bg-gradient-to-r from-[#D4A734] via-[#EAC14D] to-[#F5D36C] text-[#171C26] font-extrabold text-base shadow-[0_6px_24px_rgba(234,193,77,0.34)] flex items-center justify-center gap-2 active:scale-[0.99] transition"
           >
             <ShieldCheck className="w-5 h-5" />
             {hasActiveGame ? 'Start New Case With These Settings' : 'Open Detective Card'}

@@ -23,7 +23,6 @@ export const SuggestionModal: React.FC<SuggestionModalProps> = ({
   onClose,
   onSubmit,
 }) => {
-  // Default suggester: next player clockwise after lastSuggesterId, or first player
   const defaultSuggesterId = useMemo(() => {
     if (!lastSuggesterId) return players[0]?.id ?? 'me';
     const idx = players.findIndex((p) => p.id === lastSuggesterId);
@@ -61,7 +60,6 @@ export const SuggestionModal: React.FC<SuggestionModalProps> = ({
     setShownCardId(null);
   };
 
-  // Smart clockwise selection: tapping who showed auto-marks earlier clockwise players as Passed!
   const handleSelectShower = (targetPlayerId: string) => {
     if (showerId === targetPlayerId) {
       setShowerId(null);
@@ -75,9 +73,6 @@ export const SuggestionModal: React.FC<SuggestionModalProps> = ({
     setNobodyShowed(false);
     setShowerId(targetPlayerId);
     setPassedIds(autoPassed);
-
-    // If Suggester is Me (or Shower is Me!), we know which card was shown — prompt selection
-    // Otherwise default to null (3-card private constraint)
     setShownCardId(null);
   };
 
@@ -113,9 +108,7 @@ export const SuggestionModal: React.FC<SuggestionModalProps> = ({
     return [s, w, r].filter((c): c is Card => Boolean(c));
   }, [cards, roomId, suspectId, weaponId]);
 
-  const isShownToMeOrByMe = Boolean(
-    shower && (suggester?.isMe || shower.isMe),
-  );
+  const isShownToMeOrByMe = Boolean(shower && (suggester?.isMe || shower.isMe));
 
   const handleRecord = (e: React.FormEvent) => {
     e.preventDefault();
@@ -136,21 +129,21 @@ export const SuggestionModal: React.FC<SuggestionModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center"
+      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center"
       onClick={onClose}
     >
       <form
         onSubmit={handleRecord}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg max-h-[92dvh] bg-[#161922] border-t sm:border border-[#D4AF37]/40 rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden"
+        className="w-full max-w-lg max-h-[92dvh] bg-[#262E40] border-t sm:border border-[#EAC14D]/60 rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden"
       >
         {/* Sticky Drawer Header */}
-        <div className="shrink-0 px-4 py-3 bg-[#1A1D24] border-b border-[#2B303E] flex items-center justify-between">
+        <div className="shrink-0 px-4 py-3 bg-[#2C3447] border-b border-[#44506B] flex items-center justify-between">
           <div>
-            <div className="font-mono-grid text-[10px] font-bold uppercase tracking-widest text-[#D4AF37]">
+            <div className="font-mono-grid text-[11px] font-bold uppercase tracking-widest text-[#F5D36C]">
               Turn #{turnNumber}
             </div>
-            <h2 className="font-serif-editorial text-lg font-bold text-[#F7F3E8]">
+            <h2 className="font-serif-editorial text-lg font-bold text-[#FCFBF7]">
               Log Suggestion
             </h2>
           </div>
@@ -158,7 +151,7 @@ export const SuggestionModal: React.FC<SuggestionModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close suggestion logger"
-            className="w-11 h-11 rounded-xl bg-[#111318] border border-[#2B303E] flex items-center justify-center text-[#949BA8] hover:text-white"
+            className="w-11 h-11 rounded-xl bg-[#222836] border border-[#44506B] flex items-center justify-center text-[#CBD3E3] hover:text-white"
           >
             <X className="w-5 h-5" />
           </button>
@@ -168,7 +161,7 @@ export const SuggestionModal: React.FC<SuggestionModalProps> = ({
         <div className="flex-1 overflow-y-auto noir-scroll p-4 space-y-5">
           {/* 1. Who Suggested */}
           <div className="space-y-2">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#D4AF37]">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#F5D36C]">
               1. Who Made the Suggestion?
             </label>
             <div className="grid grid-cols-3 gap-2">
@@ -179,14 +172,14 @@ export const SuggestionModal: React.FC<SuggestionModalProps> = ({
                     key={p.id}
                     type="button"
                     onClick={() => handleSelectSuggester(p.id)}
-                    className={`min-h-[46px] px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition ${
+                    className={`min-h-[46px] px-2.5 py-1.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition ${
                       active
-                        ? 'bg-[#D4AF37]/20 border-[#D4AF37] text-[#F7F3E8] shadow-[0_0_12px_rgba(212,175,55,0.2)]'
-                        : 'bg-[#111318] border-[#2B303E] text-[#C8C2B4]'
+                        ? 'bg-[#EAC14D]/25 border-[#EAC14D] text-[#FCFBF7] shadow-[0_0_12px_rgba(234,193,77,0.22)]'
+                        : 'bg-[#222836] border-[#44506B] text-[#E6ECF5]'
                     }`}
                   >
                     <span
-                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      className="w-2.5 h-2.5 rounded-full ring-1 ring-white/30 shrink-0"
                       style={{ backgroundColor: p.color }}
                     />
                     <span className="truncate">{p.name}</span>
@@ -198,7 +191,7 @@ export const SuggestionModal: React.FC<SuggestionModalProps> = ({
 
           {/* 2. Suggested Trio (Suspect + Weapon + Room) */}
           <div className="space-y-3">
-            <div className="text-xs font-semibold uppercase tracking-wider text-[#D4AF37]">
+            <div className="text-xs font-bold uppercase tracking-wider text-[#F5D36C]">
               2. Suspect • Weapon • Room Named
             </div>
 
@@ -211,13 +204,13 @@ export const SuggestionModal: React.FC<SuggestionModalProps> = ({
             ).map((group) => (
               <div
                 key={group.title}
-                className="rounded-xl bg-[#111318] border border-[#2B303E] p-2.5 space-y-2"
+                className="rounded-xl bg-[#222836] border border-[#44506B] p-2.5 space-y-2"
               >
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-[#949BA8] uppercase font-semibold">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-[#CBD3E3] uppercase font-bold">
                     {group.title}
                   </span>
-                  <span className="text-[#F3EFE6] font-semibold">
+                  <span className="text-[#FCFBF7] font-bold">
                     {group.items.find((i) => i.id === group.val)?.name}
                   </span>
                 </div>
@@ -231,17 +224,16 @@ export const SuggestionModal: React.FC<SuggestionModalProps> = ({
                         type="button"
                         onClick={() => {
                           group.set(item.id);
-                          // Clear shownCardId if it was pointing to deselected card
                           if (shownCardId === group.val && item.id !== group.val) {
                             setShownCardId(null);
                           }
                         }}
-                        className={`min-h-[44px] px-2.5 py-1.5 rounded-lg border text-left text-xs font-medium flex items-center justify-between gap-1 transition ${
+                        className={`min-h-[44px] px-2.5 py-1.5 rounded-lg border text-left text-xs font-semibold flex items-center justify-between gap-1 transition ${
                           selected
-                            ? 'bg-[#D4AF37] border-[#F3D97D] text-[#111318] font-bold'
+                            ? 'bg-[#EAC14D] border-[#FEF08A] text-[#171C26] font-extrabold'
                             : owned
-                              ? 'bg-[#161922] border-[#2B303E]/70 text-[#7D8594]'
-                              : 'bg-[#1A1D24] border-[#2B303E] text-[#F3EFE6]'
+                              ? 'bg-[#252C3E] border-[#3E4963] text-[#9BA7BF]'
+                              : 'bg-[#2E374B] border-[#4A5775] text-[#FCFBF7]'
                         }`}
                       >
                         <span className={`truncate ${!selected && owned ? 'line-through' : ''}`}>
@@ -259,10 +251,10 @@ export const SuggestionModal: React.FC<SuggestionModalProps> = ({
           {/* 3. Who Passed & Who Showed (Clockwise Order) */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#D4AF37]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#F5D36C]">
                 3. Table Responses (Clockwise)
               </span>
-              <span className="text-[11px] text-[#949BA8]">
+              <span className="text-[11px] font-medium text-[#CBD3E3]">
                 Tap who showed (auto-fills passes)
               </span>
             </div>
@@ -277,21 +269,21 @@ export const SuggestionModal: React.FC<SuggestionModalProps> = ({
                     key={player.id}
                     className={`rounded-xl border p-2 flex items-center justify-between gap-2 transition ${
                       isShower
-                        ? 'bg-[#10B981]/12 border-[#10B981]/60'
+                        ? 'bg-[#10B981]/20 border-[#34D399]'
                         : isPassed
-                          ? 'bg-[#B91C1C]/12 border-[#B91C1C]/45'
-                          : 'bg-[#111318] border-[#2B303E]'
+                          ? 'bg-[#EF4444]/18 border-[#F87171]/70'
+                          : 'bg-[#222836] border-[#44506B]'
                     }`}
                   >
                     <div className="flex items-center gap-2 min-w-0 pl-1">
-                      <span className="font-mono-grid text-[10px] text-[#7D8594]">
+                      <span className="font-mono-grid text-xs font-semibold text-[#CBD3E3]">
                         {idx + 1}.
                       </span>
                       <span
-                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        className="w-2.5 h-2.5 rounded-full ring-1 ring-white/30 shrink-0"
                         style={{ backgroundColor: player.color }}
                       />
-                      <span className="text-xs sm:text-sm font-semibold text-[#F3EFE6] truncate">
+                      <span className="text-xs sm:text-sm font-bold text-[#FCFBF7] truncate">
                         {player.name}
                       </span>
                     </div>
@@ -300,10 +292,10 @@ export const SuggestionModal: React.FC<SuggestionModalProps> = ({
                       <button
                         type="button"
                         onClick={() => toggleManualPass(player.id)}
-                        className={`min-h-[44px] px-3 rounded-lg border text-xs font-semibold flex items-center gap-1 transition ${
+                        className={`min-h-[44px] px-3 rounded-lg border text-xs font-bold flex items-center gap-1 transition ${
                           isPassed
-                            ? 'bg-[#B91C1C] border-[#F87171] text-white'
-                            : 'bg-[#1A1D24] border-[#2B303E] text-[#949BA8]'
+                            ? 'bg-[#DC2626] border-[#FCA5A5] text-white'
+                            : 'bg-[#2E374B] border-[#4A5775] text-[#DCE2EE]'
                         }`}
                       >
                         <X className="w-3.5 h-3.5" />
@@ -313,10 +305,10 @@ export const SuggestionModal: React.FC<SuggestionModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleSelectShower(player.id)}
-                        className={`min-h-[44px] px-3 rounded-lg border text-xs font-semibold flex items-center gap-1 transition ${
+                        className={`min-h-[44px] px-3 rounded-lg border text-xs font-bold flex items-center gap-1 transition ${
                           isShower
-                            ? 'bg-[#10B981] border-[#6EE7B7] text-[#111318] font-bold'
-                            : 'bg-[#1A1D24] border-[#2B303E] text-[#C8C2B4]'
+                            ? 'bg-[#10B981] border-[#A7F3D0] text-[#111827]'
+                            : 'bg-[#2E374B] border-[#4A5775] text-[#E6ECF5]'
                         }`}
                       >
                         <Check className="w-3.5 h-3.5" />
@@ -327,14 +319,13 @@ export const SuggestionModal: React.FC<SuggestionModalProps> = ({
                 );
               })}
 
-              {/* Nobody Showed (Everyone Passed!) */}
               <button
                 type="button"
                 onClick={handleSelectNobodyShowed}
-                className={`w-full min-h-[46px] px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition ${
+                className={`w-full min-h-[46px] px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-2 transition ${
                   nobodyShowed
-                    ? 'bg-[#B91C1C]/25 border-[#F87171] text-[#FECACA]'
-                    : 'bg-[#111318] border-[#2B303E] text-[#949BA8]'
+                    ? 'bg-[#DC2626]/30 border-[#FCA5A5] text-white'
+                    : 'bg-[#222836] border-[#44506B] text-[#DCE2EE]'
                 }`}
               >
                 No One Could Show (Everyone Else Passed ❌)
@@ -342,48 +333,44 @@ export const SuggestionModal: React.FC<SuggestionModalProps> = ({
             </div>
           </div>
 
-          {/* 4. Card Shown Picker (Exact Card vs 3-Card Constraint) */}
+          {/* 4. Card Shown Picker */}
           {shower && (
-            <div className="rounded-2xl bg-[#111318] border border-[#D4AF37]/45 p-3.5 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="text-xs font-semibold text-[#D4AF37] flex items-center gap-1.5">
-                  {isShownToMeOrByMe ? (
-                    <>
-                      <Eye className="w-4 h-4" />
-                      Which card did {shower.isMe ? 'you show' : `${shower.name} show you`}?
-                    </>
-                  ) : (
-                    <>
-                      <Lock className="w-4 h-4" />
-                      Shown privately to {suggester.name}
-                    </>
-                  )}
-                </div>
+            <div className="rounded-2xl bg-[#222836] border border-[#EAC14D]/65 p-3.5 space-y-3">
+              <div className="text-xs font-bold text-[#F5D36C] flex items-center gap-1.5">
+                {isShownToMeOrByMe ? (
+                  <>
+                    <Eye className="w-4 h-4" />
+                    Which card did {shower.isMe ? 'you show' : `${shower.name} show you`}?
+                  </>
+                ) : (
+                  <>
+                    <Lock className="w-4 h-4" />
+                    Shown privately to {suggester.name}
+                  </>
+                )}
               </div>
 
               <div className="grid grid-cols-1 gap-2">
-                {/* Private 3-Card Constraint Option */}
                 <button
                   type="button"
                   onClick={() => setShownCardId(null)}
                   className={`min-h-[46px] px-3 py-2 rounded-xl border text-left text-xs flex items-center justify-between gap-2 transition ${
                     shownCardId === null
-                      ? 'bg-[#D4AF37]/18 border-[#D4AF37] text-[#F7F3E8] font-semibold'
-                      : 'bg-[#1A1D24] border-[#2B303E] text-[#949BA8]'
+                      ? 'bg-[#EAC14D]/22 border-[#EAC14D] text-[#FCFBF7] font-bold'
+                      : 'bg-[#2E374B] border-[#4A5775] text-[#DCE2EE]'
                   }`}
                 >
                   <span className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-[#D4AF37] shrink-0" />
+                    <Sparkles className="w-4 h-4 text-[#EAC14D] shrink-0" />
                     <span>
                       Unknown card — save 3-card clue ({shower.name} has ≥1 of these 3)
                     </span>
                   </span>
                   {shownCardId === null && (
-                    <Check className="w-4 h-4 text-[#D4AF37] shrink-0" />
+                    <Check className="w-4 h-4 text-[#EAC14D] shrink-0" />
                   )}
                 </button>
 
-                {/* Specific Card Shown Options */}
                 <div className="grid grid-cols-3 gap-2">
                   {selectedCards.map((c) => {
                     const chosen = shownCardId === c.id;
@@ -392,14 +379,14 @@ export const SuggestionModal: React.FC<SuggestionModalProps> = ({
                         key={c.id}
                         type="button"
                         onClick={() => setShownCardId(c.id)}
-                        className={`min-h-[48px] px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex flex-col items-center justify-center text-center transition ${
+                        className={`min-h-[48px] px-2.5 py-1.5 rounded-xl border text-xs font-bold flex flex-col items-center justify-center text-center transition ${
                           chosen
-                            ? 'bg-[#10B981] border-[#6EE7B7] text-[#111318] font-bold'
-                            : 'bg-[#1A1D24] border-[#2B303E] text-[#F3EFE6]'
+                            ? 'bg-[#10B981] border-[#A7F3D0] text-[#111827]'
+                            : 'bg-[#2E374B] border-[#4A5775] text-[#FCFBF7]'
                         }`}
                       >
                         <span className="truncate w-full">{c.name}</span>
-                        <span className="text-[9px] uppercase opacity-75">
+                        <span className="text-[10px] uppercase opacity-85">
                           {chosen ? 'Confirmed ✓' : 'Saw Card'}
                         </span>
                       </button>
@@ -412,8 +399,8 @@ export const SuggestionModal: React.FC<SuggestionModalProps> = ({
         </div>
 
         {/* Sticky Submit Footer */}
-        <div className="shrink-0 p-3.5 bg-[#1A1D24] border-t border-[#2B303E] safe-pb space-y-1.5">
-          <div className="text-[11px] text-center text-[#949BA8]">
+        <div className="shrink-0 p-3.5 bg-[#2C3447] border-t border-[#44506B] safe-pb space-y-1.5">
+          <div className="text-xs text-center font-medium text-[#CBD3E3]">
             {passedIds.length > 0
               ? `Marks ❌ on 3 cards for ${passedIds.length} passing player${passedIds.length === 1 ? '' : 's'}`
               : 'No passes marked'}
@@ -425,7 +412,7 @@ export const SuggestionModal: React.FC<SuggestionModalProps> = ({
           </div>
           <button
             type="submit"
-            className="w-full min-h-[52px] rounded-2xl bg-gradient-to-r from-[#C89E2B] via-[#D4AF37] to-[#E5C453] text-[#111318] font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(212,175,55,0.3)] active:scale-[0.99] transition"
+            className="w-full min-h-[52px] rounded-2xl bg-gradient-to-r from-[#D4A734] via-[#EAC14D] to-[#F5D36C] text-[#171C26] font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(234,193,77,0.32)] active:scale-[0.99] transition"
           >
             <MessageSquarePlus className="w-5 h-5" />
             Save Turn #{turnNumber}

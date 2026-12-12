@@ -25,6 +25,12 @@ describe('Clue Detective Card UI Integration', () => {
     fireEvent.click(screen.getByRole('button', { name: /Candlestick/i }));
     expect(screen.getByText('2 SELECTED')).toBeInTheDocument();
 
+    // Verify Share QR Code / Install App modal opens from setup screen
+    fireEvent.click(screen.getByRole('button', { name: /Share QR Code \/ Install App/i }));
+    expect(screen.getByText(/Invite Players & Install App/i)).toBeInTheDocument();
+    expect(screen.getByAltText(/QR code for Clue Detective Card/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText(/Close share and install modal/i));
+
     // Start the game
     fireEvent.click(screen.getByRole('button', { name: /Open Detective Card/i }));
 

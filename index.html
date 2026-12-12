@@ -4,19 +4,21 @@
     <meta charset="UTF-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#111318" />
+    <meta name="theme-color" content="#222836" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Clue Card" />
     <meta
       name="description"
-      content="Clue Detective Card — Tudor Mansion Noir digital detective notebook and smart deduction engine for Clue / Cluedo."
+      content="Clue Detective Card — Digital detective game card and smart deduction assistant for playing Clue / Cluedo."
     />
-    <link rel="manifest" href="./manifest.json" />
-    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
-    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="manifest" href="%BASE_URL%manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%icons/icon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%icons/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%icons/apple-touch-icon.png" />
 
     <!-- Editorial Serif (Playfair Display & Cinzel), Crisp Sans (Inter), and Grid Monospace (JetBrains Mono) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -28,7 +30,7 @@
 
     <title>Clue Detective Card</title>
   </head>
-  <body class="bg-[#111318] text-[#F3EFE6] antialiased selection:bg-[#D4AF37]/30 selection:text-[#F3EFE6]">
+  <body class="bg-[#222836] text-[#FCFBF7] antialiased selection:bg-[#EAC14D]/35 selection:text-[#FCFBF7]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
