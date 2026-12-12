@@ -20,6 +20,23 @@ describe('Clue Detective Card UI Integration', () => {
     expect(screen.getByRole('button', { name: 'Dr. Orchid' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Mrs. White' })).not.toBeInTheDocument();
 
+    // Verify player name inputs allow clearing, typing custom names, and updating initials live
+    const player1Input = screen.getByLabelText('Player 1 name') as HTMLInputElement;
+    const player2Input = screen.getByLabelText('Player 2 name') as HTMLInputElement;
+    expect(player1Input.value).toBe('Me');
+    expect(player2Input.value).toBe('Player 2');
+
+    // Clear Player 2 via 1-tap clear button and type a family member's name
+    fireEvent.click(screen.getByLabelText('Clear player 2 name'));
+    expect(player2Input.value).toBe('');
+    fireEvent.change(player2Input, { target: { value: 'Sarah Newman' } });
+    expect(player2Input.value).toBe('Sarah Newman');
+    expect(screen.getByText('SN')).toBeInTheDocument();
+
+    fireEvent.change(player1Input, { target: { value: 'Joel' } });
+    expect(player1Input.value).toBe('Joel');
+    expect(screen.getByText('YOU (JO)')).toBeInTheDocument();
+
     // Select Miss Scarlett and Candlestick into My Starting Hand
     fireEvent.click(screen.getByRole('button', { name: /Miss Scarlett/i }));
     fireEvent.click(screen.getByRole('button', { name: /Candlestick/i }));

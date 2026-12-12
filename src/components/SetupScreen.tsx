@@ -13,6 +13,7 @@ import {
   Sparkles,
   Trash2,
   Users,
+  X,
 } from 'lucide-react';
 import type { Card, CardCategory, EditionType, GameConfig, Player } from '../types/clue';
 import {
@@ -296,7 +297,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                 21-card mansion deck (6 Suspects • 6 Weapons • 9 Rooms)
               </p>
             </div>
-            <span className="font-mono-grid text-xs font-bold px-2.5 py-1 rounded-md bg-[#222836] border border-[#44506B] text-[#F5D36C]">
+            <span className="font-mono-grid text-xs font-bold px-2.5 py-1 rounded-md bg-[#222836] border border-[#44506B] text-[#F5D36C] whitespace-nowrap shrink-0">
               21 CARDS
             </span>
           </div>
@@ -361,15 +362,15 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#F5D36C]">
                     {CATEGORY_TITLES[cat]}
                   </h3>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {cardsByCategory[cat].map((card) => (
                       <input
                         key={card.id}
                         type="text"
                         value={card.name}
                         onChange={(e) => handleCardRename(card.id, e.target.value)}
-                        aria-label={`Rename ${card.name}`}
-                        className="min-h-[44px] px-3 rounded-lg bg-[#1E2432] border border-[#44506B] text-xs font-medium text-[#FCFBF7] focus:outline-none focus:border-[#EAC14D]"
+                        aria-label={`Rename card ${card.id}`}
+                        className="w-full min-h-[46px] px-3.5 rounded-xl bg-[#181E2B] border border-[#4F5E7F] text-base font-medium text-white focus:outline-none focus:border-[#EAC14D] focus:ring-2 focus:ring-[#EAC14D]/25"
                       />
                     ))}
                   </div>
@@ -391,63 +392,60 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                 Arrange clockwise around the table (2–6 players). Tap dot for token color.
               </p>
             </div>
-            <span className="font-mono-grid text-xs font-bold px-2.5 py-1 rounded-md bg-[#222836] border border-[#44506B] text-[#F5D36C]">
+            <span className="font-mono-grid text-xs font-bold px-2.5 py-1 rounded-md bg-[#222836] border border-[#44506B] text-[#F5D36C] whitespace-nowrap shrink-0">
               {players.length} / 6
             </span>
           </div>
 
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             {players.map((player, index) => (
               <div
                 key={player.id}
-                className="rounded-xl bg-[#222836] border border-[#44506B] p-2.5 space-y-2"
+                className="rounded-xl bg-[#222836] border border-[#4A5775] p-3 space-y-2.5"
               >
-                <div className="flex items-center gap-2">
-                  <span className="font-mono-grid text-xs font-semibold text-[#CBD3E3] w-5 text-center shrink-0">
-                    #{index + 1}
-                  </span>
+                {/* Row 1: Turn Badge, Token Color, YOU/Initials Tag, and Reorder/Delete Controls */}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="font-mono-grid text-xs font-bold px-2 py-1 rounded-lg bg-[#2C3447] border border-[#4A5775] text-[#F5D36C] shrink-0">
+                      #{index + 1}
+                    </span>
 
-                  {/* Token Color Picker Trigger */}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setColorPickerPlayerId((cur) =>
-                        cur === player.id ? null : player.id,
-                      )
-                    }
-                    aria-label={`Token color for ${player.name}`}
-                    className="w-11 h-11 rounded-xl bg-[#2C3447] border border-[#4A5775] flex items-center justify-center shrink-0 hover:border-[#EAC14D]"
-                  >
-                    <span
-                      className="w-5 h-5 rounded-full ring-2 ring-white/30"
-                      style={{ backgroundColor: player.color }}
-                    />
-                  </button>
+                    {/* Token Color Picker Trigger */}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setColorPickerPlayerId((cur) =>
+                          cur === player.id ? null : player.id,
+                        )
+                      }
+                      aria-label={`Token color for player ${index + 1}`}
+                      className="w-10 h-10 rounded-xl bg-[#2C3447] border border-[#4A5775] flex items-center justify-center shrink-0 hover:border-[#EAC14D]"
+                    >
+                      <span
+                        className="w-5 h-5 rounded-full ring-2 ring-white/35 shrink-0"
+                        style={{ backgroundColor: player.color }}
+                      />
+                    </button>
 
-                  {/* Player Name Input */}
-                  <div className="relative flex-1 min-w-0">
-                    <input
-                      type="text"
-                      value={player.name}
-                      onChange={(e) => handlePlayerNameChange(player.id, e.target.value)}
-                      placeholder={player.isMe ? 'Your Name (Me)' : `Player ${index + 1}`}
-                      className="w-full min-h-[44px] pl-3 pr-14 rounded-xl bg-[#2C3447] border border-[#4A5775] text-sm font-semibold text-[#FCFBF7] focus:outline-none focus:border-[#EAC14D]"
-                    />
-                    {player.isMe && (
-                      <span className="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded bg-[#EAC14D]/25 border border-[#EAC14D]/70 text-[#FDE68A] font-mono-grid text-[10px] font-bold">
-                        YOU
+                    {player.isMe ? (
+                      <span className="px-2 py-1 rounded-md bg-[#EAC14D]/25 border border-[#EAC14D]/75 text-[#FDE68A] font-mono-grid text-[11px] font-extrabold whitespace-nowrap shrink-0">
+                        YOU ({player.initials})
+                      </span>
+                    ) : (
+                      <span className="px-2 py-1 rounded-md bg-[#2C3447] border border-[#4A5775] font-mono-grid text-[11px] font-bold text-[#FCFBF7] whitespace-nowrap shrink-0">
+                        {player.initials}
                       </span>
                     )}
                   </div>
 
-                  {/* Reorder Up / Down */}
+                  {/* Reorder Up / Down & Delete */}
                   <div className="flex items-center gap-1 shrink-0">
                     <button
                       type="button"
                       disabled={index === 0}
                       onClick={() => handleMovePlayer(index, -1)}
-                      aria-label={`Move ${player.name} earlier in turn order`}
-                      className="w-11 h-11 rounded-xl bg-[#2C3447] border border-[#4A5775] flex items-center justify-center text-[#E6ECF5] disabled:opacity-35 hover:border-[#EAC14D]/60"
+                      aria-label={`Move player ${index + 1} earlier in turn order`}
+                      className="w-10 h-10 rounded-xl bg-[#2C3447] border border-[#4A5775] flex items-center justify-center text-[#E6ECF5] disabled:opacity-35 hover:border-[#EAC14D]/60"
                     >
                       <ArrowUp className="w-4 h-4" />
                     </button>
@@ -455,8 +453,8 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                       type="button"
                       disabled={index === players.length - 1}
                       onClick={() => handleMovePlayer(index, 1)}
-                      aria-label={`Move ${player.name} later in turn order`}
-                      className="w-11 h-11 rounded-xl bg-[#2C3447] border border-[#4A5775] flex items-center justify-center text-[#E6ECF5] disabled:opacity-35 hover:border-[#EAC14D]/60"
+                      aria-label={`Move player ${index + 1} later in turn order`}
+                      className="w-10 h-10 rounded-xl bg-[#2C3447] border border-[#4A5775] flex items-center justify-center text-[#E6ECF5] disabled:opacity-35 hover:border-[#EAC14D]/60"
                     >
                       <ArrowDown className="w-4 h-4" />
                     </button>
@@ -464,8 +462,8 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                       <button
                         type="button"
                         onClick={() => handleRemovePlayer(player.id)}
-                        aria-label={`Remove ${player.name}`}
-                        className="w-11 h-11 rounded-xl bg-[#2C3447] border border-[#F87171]/50 flex items-center justify-center text-[#FCA5A5] hover:bg-[#DC2626]/25"
+                        aria-label={`Remove player ${index + 1}`}
+                        className="w-10 h-10 rounded-xl bg-[#2C3447] border border-[#F87171]/50 flex items-center justify-center text-[#FCA5A5] hover:bg-[#DC2626]/25"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -473,9 +471,42 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                   </div>
                 </div>
 
+                {/* Row 2: Full-Width High-Contrast Player Name Input (16px font, unobstructed!) */}
+                <div className="relative w-full">
+                  <input
+                    type="text"
+                    inputMode="text"
+                    autoComplete="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    value={player.name}
+                    onChange={(e) => handlePlayerNameChange(player.id, e.target.value)}
+                    onFocus={(e) => {
+                      if (/^(Player \d+|Me)$/i.test(player.name.trim())) {
+                        e.currentTarget.select();
+                      }
+                    }}
+                    placeholder={
+                      player.isMe ? 'Enter your name (e.g. Joel)' : `Enter Player ${index + 1} name`
+                    }
+                    aria-label={`Player ${index + 1} name`}
+                    className="w-full min-h-[48px] pl-3.5 pr-11 rounded-xl bg-[#181E2B] border-2 border-[#4F5E7F] text-base font-semibold text-white placeholder:text-[#93A0B8] focus:outline-none focus:border-[#EAC14D] focus:ring-2 focus:ring-[#EAC14D]/25"
+                  />
+                  {player.name.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => handlePlayerNameChange(player.id, '')}
+                      aria-label={`Clear player ${index + 1} name`}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-[#CBD3E3] hover:text-white hover:bg-[#2C3447]"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+
                 {/* Inline Token Color Swatches */}
                 {colorPickerPlayerId === player.id && (
-                  <div className="flex items-center flex-wrap gap-2 pt-1.5 pl-7">
+                  <div className="flex items-center flex-wrap gap-2 pt-1 pl-1">
                     {TOKEN_COLORS.map((swatch) => (
                       <button
                         key={swatch.id}
@@ -499,7 +530,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
 
                 {/* Optional Dealt Card Count Row */}
                 {showCardCounts && (
-                  <div className="flex items-center justify-between pl-7 pt-1 text-xs text-[#DCE2EE]">
+                  <div className="flex items-center justify-between pl-1 pt-1 text-xs text-[#DCE2EE]">
                     <span>Cards dealt to {player.name || 'player'}:</span>
                     <div className="flex items-center gap-1.5">
                       <button

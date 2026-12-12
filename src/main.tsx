@@ -5,14 +5,22 @@ import './store/usePwaInstall';
 import { App } from './App';
 import './index.css';
 
-// Register PWA Service Worker for full installability & offline capability
+// Register PWA Service Worker & seamlessly activate new updates on deployed phones
 if ('serviceWorker' in navigator) {
+  let refreshing = false;
+  const hadController = Boolean(navigator.serviceWorker.controller);
+
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  });
+
   window.addEventListener('load', () => {
     const swUrl = `${import.meta.env.BASE_URL}sw.js`;
     navigator.serviceWorker
       .register(swUrl, { scope: import.meta.env.BASE_URL })
       .then((reg) => {
-        // Check for updates in background so refreshed deploys activate promptly
         reg.update().catch(() => {});
       })
       .catch(() => {

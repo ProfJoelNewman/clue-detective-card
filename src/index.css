@@ -2,6 +2,7 @@
 
 @layer base {
   :root {
+    color-scheme: dark;
     --noir-bg: #222836;
     --noir-surface: #2C3447;
     --noir-elevated: #343D52;
@@ -33,6 +34,19 @@
   input,
   select {
     touch-action: manipulation;
+  }
+
+  input[type="text"] {
+    color: #FFFFFF;
+    caret-color: #EAC14D;
+    -webkit-text-fill-color: #FFFFFF;
+    opacity: 1;
+  }
+
+  input[type="text"]::placeholder {
+    color: #93A0B8;
+    -webkit-text-fill-color: #93A0B8;
+    opacity: 1;
   }
 }
 
