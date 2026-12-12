@@ -26,6 +26,7 @@ interface DetectiveGridProps {
   grid: ResolvedGrid;
   envelope: EnvelopeAnalysis;
   quickTapCycle: boolean;
+  stickyTopOffset?: number;
   onUpdateCell: (cardId: string, playerId: string, status: CellStatus) => void;
 }
 
@@ -48,6 +49,7 @@ export const DetectiveGrid: React.FC<DetectiveGridProps> = ({
   grid,
   envelope,
   quickTapCycle,
+  stickyTopOffset = 0,
   onUpdateCell,
 }) => {
   const orderedPlayers = useMemo(() => getGridOrderedPlayers(players), [players]);
@@ -89,21 +91,22 @@ export const DetectiveGrid: React.FC<DetectiveGridProps> = ({
 
   return (
     <>
-      <div className="flex-1 overflow-auto noir-scroll relative bg-[#222836]">
+      <div className="w-full bg-[#222836]">
         <div className="max-w-4xl mx-auto">
-          <table className="w-full border-separate border-spacing-0">
-            {/* Sticky Player Column Headers */}
+          <table className="w-full table-fixed border-separate border-spacing-0">
+            {/* Sticky Player Column Headers — sticks directly to native window scroll */}
             <thead>
               <tr>
                 <th
                   scope="col"
-                  className="sticky top-0 left-0 z-30 bg-[#2B3347] border-b-2 border-r border-[#4A5775] px-3 py-2 text-left w-[144px] min-w-[136px] max-w-[176px]"
+                  style={{ top: `${stickyTopOffset}px` }}
+                  className="sticky z-20 bg-[#2B3347] border-b-2 border-r border-[#4A5775] px-2.5 py-2 text-left w-[34%] sm:w-[180px]"
                 >
-                  <div className="font-cinzel text-xs font-bold uppercase tracking-[0.12em] text-[#EAC14D]">
+                  <div className="font-cinzel text-[11px] sm:text-xs font-bold uppercase tracking-[0.1em] text-[#EAC14D]">
                     Case Card
                   </div>
-                  <div className="text-[11px] font-medium text-[#CBD3E3]">
-                    {quickTapCycle ? '1-Tap Cycle' : 'Tap cell to mark'}
+                  <div className="text-[10px] sm:text-[11px] font-medium text-[#CBD3E3] truncate">
+                    {quickTapCycle ? '1-Tap Cycle' : 'Tap to mark'}
                   </div>
                 </th>
 
@@ -118,12 +121,13 @@ export const DetectiveGrid: React.FC<DetectiveGridProps> = ({
                     <th
                       key={player.id}
                       scope="col"
-                      className="sticky top-0 z-20 bg-[#2B3347] border-b-2 border-r border-[#4A5775]/80 px-1 py-2 text-center min-w-[48px]"
+                      style={{ top: `${stickyTopOffset}px` }}
+                      className="sticky z-20 bg-[#2B3347] border-b-2 border-r border-[#4A5775]/80 px-0.5 py-1.5 text-center"
                     >
-                      <div className="flex flex-col items-center justify-center gap-0.5">
-                        <div className="flex items-center gap-1">
+                      <div className="flex flex-col items-center justify-center gap-0.5 min-w-0">
+                        <div className="flex items-center justify-center gap-1">
                           <span
-                            className="w-2.5 h-2.5 rounded-full ring-1 ring-white/30 shrink-0"
+                            className="w-2 h-2 rounded-full ring-1 ring-white/30 shrink-0"
                             style={{ backgroundColor: player.color }}
                           />
                           <span
@@ -134,10 +138,10 @@ export const DetectiveGrid: React.FC<DetectiveGridProps> = ({
                             {player.initials}
                           </span>
                         </div>
-                        <span className="text-[11px] font-medium text-[#DCE2EE] max-w-[56px] truncate leading-tight">
+                        <span className="text-[10px] font-medium text-[#DCE2EE] w-full px-0.5 truncate leading-tight">
                           {player.name}
                         </span>
-                        <span className="font-mono-grid text-[10px] font-semibold text-[#BAC4D8] leading-none mt-0.5">
+                        <span className="font-mono-grid text-[10px] font-semibold text-[#BAC4D8] leading-none">
                           {countText}
                         </span>
                       </div>
@@ -165,9 +169,9 @@ export const DetectiveGrid: React.FC<DetectiveGridProps> = ({
                         <button
                           type="button"
                           onClick={() => toggleSection(category)}
-                          className="w-full min-h-[46px] px-3 py-2 flex items-center justify-between text-left bg-gradient-to-r from-[#343E54] to-[#2B3447] hover:from-[#3B465F] transition"
+                          className="w-full min-h-[46px] px-3 py-2 flex items-center justify-between text-left bg-gradient-to-r from-[#343E54] to-[#2B3447] active:from-[#3D4963]"
                         >
-                          <div className="sticky left-3 flex items-center gap-2">
+                          <div className="flex items-center gap-2">
                             {isCollapsed ? (
                               <ChevronRight className="w-4 h-4 text-[#EAC14D]" />
                             ) : (
@@ -206,34 +210,34 @@ export const DetectiveGrid: React.FC<DetectiveGridProps> = ({
                           catEnvelope.confirmedCardId === card.id;
                         const zebraBg =
                           rowIdx % 2 === 0 ? 'bg-[#262E40]' : 'bg-[#2A3346]';
-                        const stickyZebraBg =
+                        const leftColBg =
                           rowIdx % 2 === 0 ? 'bg-[#2A3246]' : 'bg-[#2E374C]';
 
                         return (
                           <tr
                             key={card.id}
-                            className={`transition-colors ${
+                            className={
                               isConfirmedEnvelope
                                 ? 'bg-[#10B981]/18'
                                 : owner
                                   ? 'bg-[#1F2534]'
-                                  : `${zebraBg} hover:bg-[#323C52]`
-                            }`}
+                                  : zebraBg
+                            }
                           >
-                            {/* Sticky Left Card Label */}
+                            {/* Left Card Label */}
                             <th
                               scope="row"
-                              className={`sticky left-0 z-10 border-b border-r border-[#44506B] px-3 py-2 text-left align-middle w-[144px] min-w-[136px] max-w-[176px] ${
+                              className={`border-b border-r border-[#44506B] px-2.5 py-2 text-left align-middle ${
                                 isConfirmedEnvelope
                                   ? 'bg-[#1E3B35]'
                                   : owner
                                     ? 'bg-[#212736]'
-                                    : stickyZebraBg
+                                    : leftColBg
                               }`}
                             >
-                              <div className="flex flex-col justify-center min-h-[36px]">
+                              <div className="flex flex-col justify-center min-h-[38px]">
                                 <span
-                                  className={`text-[13px] sm:text-sm leading-tight truncate ${
+                                  className={`text-[13px] sm:text-sm leading-snug break-words ${
                                     isConfirmedEnvelope
                                       ? 'text-[#6EE7B7] font-bold'
                                       : owner
@@ -259,7 +263,7 @@ export const DetectiveGrid: React.FC<DetectiveGridProps> = ({
                               </div>
                             </th>
 
-                            {/* Interactive Player Grid Cells */}
+                            {/* Interactive Player Grid Cells (Zero CSS transform jank during touch scrolling!) */}
                             {orderedPlayers.map((player) => {
                               const cell = rowCells[player.id];
                               const status = cell?.status ?? 'unknown';
@@ -269,21 +273,21 @@ export const DetectiveGrid: React.FC<DetectiveGridProps> = ({
                               return (
                                 <td
                                   key={player.id}
-                                  className="p-1 border-b border-r border-[#44506B]/75 align-middle text-center"
+                                  className="p-0.5 sm:p-1 border-b border-r border-[#44506B]/75 align-middle text-center"
                                 >
                                   <button
                                     type="button"
                                     onClick={() => handleCellTap(card, player)}
                                     aria-label={`${card.name} for ${player.name}: ${status}`}
-                                    className={`w-full min-h-[46px] min-w-[44px] rounded-lg flex items-center justify-center relative active:scale-95 transition ${
+                                    className={`w-full min-h-[46px] rounded-lg flex items-center justify-center relative ${
                                       status === 'unknown'
-                                        ? 'bg-[#202636]/55 hover:bg-[#343E55] border border-[#3B465F]/60'
-                                        : ''
+                                        ? 'bg-[#202636]/55 active:bg-[#38435C] border border-[#3B465F]/60'
+                                        : 'active:bg-[#38435C]/50'
                                     }`}
                                   >
                                     {status === 'yes' && (
                                       <span
-                                        className={`w-9 h-9 rounded-lg flex items-center justify-center border ${
+                                        className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center border ${
                                           isAuto
                                             ? 'bg-[#10B981]/30 border-[#EAC14D] text-[#6EE7B7] shadow-[0_0_10px_rgba(234,193,77,0.32)]'
                                             : 'bg-[#10B981]/28 border-[#34D399]/85 text-[#6EE7B7]'
@@ -291,14 +295,14 @@ export const DetectiveGrid: React.FC<DetectiveGridProps> = ({
                                       >
                                         <Check className="w-4 h-4 stroke-[3]" />
                                         {isAuto && (
-                                          <Sparkles className="w-2.5 h-2.5 text-[#F5D36C] absolute top-1 right-1" />
+                                          <Sparkles className="w-2.5 h-2.5 text-[#F5D36C] absolute top-0.5 right-0.5" />
                                         )}
                                       </span>
                                     )}
 
                                     {status === 'no' && (
                                       <span
-                                        className={`w-9 h-9 rounded-lg flex items-center justify-center border ${
+                                        className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center border ${
                                           isAuto
                                             ? 'bg-[#EF4444]/14 border-[#F87171]/35 text-[#FCA5A5]/75'
                                             : 'bg-[#EF4444]/28 border-[#F87171]/80 text-[#FECACA]'
@@ -309,7 +313,7 @@ export const DetectiveGrid: React.FC<DetectiveGridProps> = ({
                                     )}
 
                                     {status === 'maybe' && (
-                                      <span className="w-9 h-9 rounded-lg flex items-center justify-center bg-[#EAC14D]/25 border border-[#F5D36C]/85 text-[#FEF08A]">
+                                      <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center bg-[#EAC14D]/25 border border-[#F5D36C]/85 text-[#FEF08A]">
                                         <HelpCircle className="w-4 h-4 stroke-[2.6]" />
                                       </span>
                                     )}
@@ -317,7 +321,7 @@ export const DetectiveGrid: React.FC<DetectiveGridProps> = ({
                                     {status === 'unknown' && clueTurns.length > 0 && (
                                       <span
                                         title={`Part of 3-card show on Turn #${clueTurns.join(', #')}`}
-                                        className="px-1.5 py-0.5 rounded-md bg-[#EAC14D]/20 border border-[#F5D36C]/70 font-mono-grid text-[11px] font-bold text-[#FDE68A]"
+                                        className="px-1.5 py-0.5 rounded-md bg-[#EAC14D]/20 border border-[#F5D36C]/70 font-mono-grid text-[10px] sm:text-[11px] font-bold text-[#FDE68A]"
                                       >
                                         ?{clueTurns[0]}
                                       </span>
@@ -398,7 +402,6 @@ export const DetectiveGrid: React.FC<DetectiveGridProps> = ({
               </button>
             </div>
 
-            {/* Provenance or Active 3-Card Clue Info */}
             {(activeResolvedCell.reason ||
               activeResolvedCell.activeConstraintTurns.length > 0) && (
               <div className="rounded-xl bg-[#222836] border border-[#44506B] px-3 py-2.5 space-y-1 text-xs">
@@ -419,7 +422,6 @@ export const DetectiveGrid: React.FC<DetectiveGridProps> = ({
               </div>
             )}
 
-            {/* 4 Large Thumb Targets (>=54px) */}
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
@@ -427,10 +429,10 @@ export const DetectiveGrid: React.FC<DetectiveGridProps> = ({
                   onUpdateCell(activeCell.card.id, activeCell.player.id, 'no');
                   setActiveCell(null);
                 }}
-                className={`min-h-[54px] rounded-xl border font-bold text-sm flex items-center justify-center gap-2 transition ${
+                className={`min-h-[54px] rounded-xl border font-bold text-sm flex items-center justify-center gap-2 ${
                   activeResolvedCell.status === 'no' && !activeResolvedCell.isAuto
                     ? 'bg-[#DC2626] border-[#FCA5A5] text-white'
-                    : 'bg-[#EF4444]/25 border-[#F87171]/75 text-[#FEE2E2] hover:bg-[#EF4444]/35'
+                    : 'bg-[#EF4444]/25 border-[#F87171]/75 text-[#FEE2E2]'
                 }`}
               >
                 <X className="w-4 h-4 stroke-[2.8]" />
@@ -443,10 +445,10 @@ export const DetectiveGrid: React.FC<DetectiveGridProps> = ({
                   onUpdateCell(activeCell.card.id, activeCell.player.id, 'yes');
                   setActiveCell(null);
                 }}
-                className={`min-h-[54px] rounded-xl border font-bold text-sm flex items-center justify-center gap-2 transition ${
+                className={`min-h-[54px] rounded-xl border font-bold text-sm flex items-center justify-center gap-2 ${
                   activeResolvedCell.status === 'yes' && !activeResolvedCell.isAuto
                     ? 'bg-[#10B981] border-[#A7F3D0] text-[#111827]'
-                    : 'bg-[#10B981]/25 border-[#34D399]/80 text-[#A7F3D0] hover:bg-[#10B981]/35'
+                    : 'bg-[#10B981]/25 border-[#34D399]/80 text-[#A7F3D0]'
                 }`}
               >
                 <Check className="w-4 h-4 stroke-[3]" />
@@ -459,10 +461,10 @@ export const DetectiveGrid: React.FC<DetectiveGridProps> = ({
                   onUpdateCell(activeCell.card.id, activeCell.player.id, 'maybe');
                   setActiveCell(null);
                 }}
-                className={`min-h-[54px] rounded-xl border font-bold text-sm flex items-center justify-center gap-2 transition ${
+                className={`min-h-[54px] rounded-xl border font-bold text-sm flex items-center justify-center gap-2 ${
                   activeResolvedCell.status === 'maybe'
                     ? 'bg-[#EAC14D] border-[#FEF08A] text-[#171C26]'
-                    : 'bg-[#EAC14D]/22 border-[#F5D36C]/80 text-[#FEF08A] hover:bg-[#EAC14D]/32'
+                    : 'bg-[#EAC14D]/22 border-[#F5D36C]/80 text-[#FEF08A]'
                 }`}
               >
                 <HelpCircle className="w-4 h-4 stroke-[2.5]" />
@@ -475,7 +477,7 @@ export const DetectiveGrid: React.FC<DetectiveGridProps> = ({
                   onUpdateCell(activeCell.card.id, activeCell.player.id, 'unknown');
                   setActiveCell(null);
                 }}
-                className="min-h-[54px] rounded-xl bg-[#222836] border border-[#4A5775] text-[#E6ECF5] font-semibold text-sm flex items-center justify-center gap-2 hover:border-[#627399] transition"
+                className="min-h-[54px] rounded-xl bg-[#222836] border border-[#4A5775] text-[#E6ECF5] font-semibold text-sm flex items-center justify-center gap-2"
               >
                 <Eraser className="w-4 h-4" />
                 Clear (Blank)

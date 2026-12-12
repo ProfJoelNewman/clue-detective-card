@@ -1,4 +1,4 @@
-const CACHE_NAME = 'clue-detective-card-v4';
+const CACHE_NAME = 'clue-detective-card-v5';
 
 const SHELL_ASSETS = [
   './',

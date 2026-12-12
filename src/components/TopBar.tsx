@@ -33,8 +33,9 @@ export const TopBar: React.FC<TopBarProps> = ({
         <div className="min-w-0 flex items-center gap-2">
           <div className="w-2 h-6 rounded-full bg-gradient-to-b from-[#F5D36C] to-[#C89B28] shrink-0" />
           <div className="min-w-0">
-            <h1 className="font-serif-editorial text-base sm:text-lg font-bold leading-tight text-[#FCFBF7] truncate">
-              Clue Detective
+            <h1 className="font-serif-editorial text-base sm:text-lg font-bold leading-tight text-[#FCFBF7] whitespace-nowrap">
+              <span className="sm:hidden">Clue Card</span>
+              <span className="hidden sm:inline">Clue Detective</span>
             </h1>
             <div className="font-mono-grid text-[11px] text-[#CBD3E3] tracking-wider uppercase">
               {turnCount === 0

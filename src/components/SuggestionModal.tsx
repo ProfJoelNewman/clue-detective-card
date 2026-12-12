@@ -158,7 +158,7 @@ export const SuggestionModal: React.FC<SuggestionModalProps> = ({
         </div>
 
         {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto noir-scroll p-4 space-y-5">
+        <div className="flex-1 modal-touch-scroll p-4 space-y-5">
           {/* 1. Who Suggested */}
           <div className="space-y-2">
             <label className="block text-xs font-bold uppercase tracking-wider text-[#F5D36C]">

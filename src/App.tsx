@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Lightbulb, MessageSquarePlus } from 'lucide-react';
 import { useClueGame } from './store/useClueGame';
 import { usePwaInstall } from './store/usePwaInstall';
@@ -43,6 +43,25 @@ export const App: React.FC = () => {
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [showShareInstallModal, setShowShareInstallModal] = useState(false);
 
+  const stickyChromeRef = useRef<HTMLDivElement | null>(null);
+  const [stickyTopOffset, setStickyTopOffset] = useState<number>(130);
+
+  useEffect(() => {
+    const el = stickyChromeRef.current;
+    if (!el) return;
+    const updateHeight = () => {
+      setStickyTopOffset(el.getBoundingClientRect().height);
+    };
+    updateHeight();
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(updateHeight);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    window.addEventListener('resize', updateHeight);
+    return () => window.removeEventListener('resize', updateHeight);
+  }, [state.phase, deduction.envelope.isCaseSolved, deduction.contradictions.length]);
+
   const hasActiveGameProgress =
     state.present.turns.length > 0 || state.past.length > 0;
 
@@ -75,54 +94,60 @@ export const App: React.FC = () => {
   ).length;
 
   return (
-    <div className="h-[100dvh] w-full overflow-hidden flex flex-col noir-ambient-bg text-[#FCFBF7]">
-      {/* 1. Compact Mansion Header */}
-      <TopBar
-        turnCount={state.present.turns.length}
-        canUndo={canUndo}
-        canRedo={canRedo}
-        canNativeInstall={canNativeInstall}
-        isInstalled={isInstalled}
-        onUndo={undo}
-        onRedo={redo}
-        onOpenShareInstall={() => setShowShareInstallModal(true)}
-        onActivatePeekGuard={() => setPeekGuard(true)}
-        onOpenSettings={() => setShowSettingsModal(true)}
-      />
+    <div className="min-h-[100dvh] w-full flex flex-col noir-ambient-bg text-[#FCFBF7]">
+      {/* Sticky Top Chrome (TopBar + Confidential Envelope Bar) — native window sticky */}
+      <div
+        ref={stickyChromeRef}
+        className="sticky top-0 z-30 bg-[#272F41] shadow-md shadow-black/25"
+      >
+        <TopBar
+          turnCount={state.present.turns.length}
+          canUndo={canUndo}
+          canRedo={canRedo}
+          canNativeInstall={canNativeInstall}
+          isInstalled={isInstalled}
+          onUndo={undo}
+          onRedo={redo}
+          onOpenShareInstall={() => setShowShareInstallModal(true)}
+          onActivatePeekGuard={() => setPeekGuard(true)}
+          onOpenSettings={() => setShowSettingsModal(true)}
+        />
 
-      {/* 2. Sticky Top Confidential Envelope Summary */}
-      <EnvelopeBar
-        cards={state.config.cards}
-        envelope={deduction.envelope}
-        contradictions={deduction.contradictions}
-        canUndo={canUndo}
-        onUndo={undo}
-      />
+        <EnvelopeBar
+          cards={state.config.cards}
+          envelope={deduction.envelope}
+          contradictions={deduction.contradictions}
+          canUndo={canUndo}
+          onUndo={undo}
+        />
+      </div>
 
-      {/* 3. Main Sticky 2D Detective Grid */}
-      <DetectiveGrid
-        cards={state.config.cards}
-        players={state.config.players}
-        grid={deduction.grid}
-        envelope={deduction.envelope}
-        quickTapCycle={state.quickTapCycle}
-        onUpdateCell={updateCell}
-      />
+      {/* Main Detective Grid — 100% native OS/browser vertical momentum scrolling */}
+      <main className="flex-1 pb-28">
+        <DetectiveGrid
+          cards={state.config.cards}
+          players={state.config.players}
+          grid={deduction.grid}
+          envelope={deduction.envelope}
+          quickTapCycle={state.quickTapCycle}
+          stickyTopOffset={stickyTopOffset}
+          onUpdateCell={updateCell}
+        />
+      </main>
 
-      {/* 4. Auto-Deduction Toast Banner */}
+      {/* Auto-Deduction Toast Banner */}
       <DeductionToastStack toasts={toasts} onDismiss={dismissToast} />
 
-      {/* 5. Thumb-Zone Bottom Action Bar */}
+      {/* Fixed Thumb-Zone Bottom Action Bar */}
       <nav
         aria-label="Primary Game Actions"
-        className="shrink-0 bg-[#272F41]/95 backdrop-blur-md border-t border-[#44506B] px-3 pt-2 safe-pb"
+        className="fixed bottom-0 inset-x-0 z-30 bg-[#272F41]/95 backdrop-blur-md border-t border-[#44506B] px-3 pt-2 safe-pb"
       >
         <div className="max-w-4xl mx-auto flex items-center gap-2.5">
-          {/* Clues & History Drawer Trigger */}
           <button
             type="button"
             onClick={() => setShowHistoryDrawer(true)}
-            className="min-h-[50px] px-3.5 rounded-2xl bg-[#323B50] border border-[#4A5775] text-[#FCFBF7] text-xs sm:text-sm font-bold flex items-center justify-center gap-2 hover:border-[#EAC14D]/65 active:scale-95 transition shrink-0"
+            className="min-h-[50px] px-3.5 rounded-2xl bg-[#323B50] border border-[#4A5775] text-[#FCFBF7] text-xs sm:text-sm font-bold flex items-center justify-center gap-2 hover:border-[#EAC14D]/65 active:bg-[#3D4862] shrink-0"
           >
             <Lightbulb className="w-4 h-4 text-[#EAC14D]" />
             <span>Clues &amp; Log</span>
@@ -133,11 +158,10 @@ export const App: React.FC = () => {
             )}
           </button>
 
-          {/* Primary Floating-Style Log Suggestion CTA */}
           <button
             type="button"
             onClick={() => setShowSuggestionModal(true)}
-            className="flex-1 min-h-[50px] px-4 rounded-2xl bg-gradient-to-r from-[#D4A734] via-[#EAC14D] to-[#F5D36C] text-[#171C26] font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(234,193,77,0.34)] active:scale-[0.99] transition"
+            className="flex-1 min-h-[50px] px-4 rounded-2xl bg-gradient-to-r from-[#D4A734] via-[#EAC14D] to-[#F5D36C] text-[#171C26] font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(234,193,77,0.34)] active:opacity-90"
           >
             <MessageSquarePlus className="w-5 h-5" />
             Log Suggestion

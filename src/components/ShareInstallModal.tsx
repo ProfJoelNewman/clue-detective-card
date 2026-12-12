@@ -202,7 +202,7 @@ export const ShareInstallModal: React.FC<ShareInstallModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md max-h-[92dvh] overflow-y-auto noir-scroll bg-[#2C3447] border-t sm:border border-[#EAC14D]/55 rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 space-y-4 safe-pb shadow-2xl"
+        className="w-full max-w-md max-h-[92dvh] modal-touch-scroll bg-[#2C3447] border-t sm:border border-[#EAC14D]/55 rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 space-y-4 safe-pb shadow-2xl"
       >
         {/* Header */}
         <div className="flex items-start justify-between gap-3">

@@ -137,7 +137,7 @@ export const HistoryDrawer: React.FC<HistoryDrawerProps> = ({
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto noir-scroll p-4 space-y-3 safe-pb">
+        <div className="flex-1 modal-touch-scroll p-4 space-y-3 safe-pb">
           {tab === 'clues' ? (
             evaluatedConstraints.length === 0 ? (
               <div className="text-center py-10 space-y-2 text-[#CBD3E3]">

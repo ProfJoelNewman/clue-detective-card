@@ -23,7 +23,7 @@ import {
   TOKEN_COLORS,
 } from '../data/decks';
 
-export const APP_BUILD_VERSION = 'v1.4';
+export const APP_BUILD_VERSION = 'v1.5';
 
 interface SetupScreenProps {
   initialConfig: GameConfig;
@@ -283,17 +283,11 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
   };
 
   const handleInputFocusScroll = (
-    el: HTMLInputElement,
+    _el: HTMLInputElement,
     playerId?: string,
   ) => {
     setIsAnyInputFocused(true);
     if (playerId) setFocusedPlayerId(playerId);
-    // Center the active input smoothly above the mobile virtual keyboard
-    window.setTimeout(() => {
-      if (typeof el.scrollIntoView === 'function') {
-        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      }
-    }, 160);
   };
 
   const handleInputBlur = () => {

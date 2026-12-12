@@ -91,8 +91,8 @@ export const EnvelopeBar: React.FC<EnvelopeBarProps> = ({
                 }`}
               >
                 <div className="flex items-center justify-between gap-1 w-full">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#DCE2EE] flex items-center gap-1 truncate">
-                    <FileLock2 className="w-3 h-3 text-[#EAC14D] shrink-0" />
+                  <span className="text-[11px] font-bold uppercase tracking-wide text-[#DCE2EE] flex items-center gap-1 truncate">
+                    <FileLock2 className="hidden sm:inline w-3 h-3 text-[#EAC14D] shrink-0" />
                     {LABELS[summary.category].singular}
                   </span>
                   <span
