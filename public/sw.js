@@ -1,4 +1,4 @@
-const CACHE_NAME = 'clue-detective-card-v3';
+const CACHE_NAME = 'clue-detective-card-v4';
 
 const SHELL_ASSETS = [
   './',
@@ -19,7 +19,19 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(SHELL_ASSETS))
+      .then((cache) =>
+        // Bypass browser 10-minute HTTP disk cache when installing a new version
+        Promise.all(
+          SHELL_ASSETS.map((assetUrl) =>
+            fetch(new Request(assetUrl, { cache: 'reload' })).then((res) => {
+              if (res && res.ok) {
+                return cache.put(assetUrl, res);
+              }
+              return undefined;
+            }),
+          ),
+        ),
+      )
       .then(() => self.skipWaiting()),
   );
 });
@@ -52,10 +64,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Navigation requests: network-first so updates arrive immediately, fallback to offline index.html
+  // Navigation requests: revalidate with origin (bypassing stale max-age=600 cache), fallback offline
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
+      fetch(new Request(req.url, { cache: 'no-cache' }))
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
@@ -68,7 +80,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // App shell, hashed Vite bundles, icons, and fonts: stale-while-revalidate
+  // Hashed Vite assets, icons, and fonts: stale-while-revalidate
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)

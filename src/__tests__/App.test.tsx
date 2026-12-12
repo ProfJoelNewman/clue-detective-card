@@ -20,13 +20,15 @@ describe('Clue Detective Card UI Integration', () => {
     expect(screen.getByRole('button', { name: 'Dr. Orchid' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Mrs. White' })).not.toBeInTheDocument();
 
-    // Verify player name inputs allow clearing, typing custom names, and updating initials live
+    // Verify player name inputs start empty (clean placeholder) so mobile typing requires zero backspacing
     const player1Input = screen.getByLabelText('Player 1 name') as HTMLInputElement;
     const player2Input = screen.getByLabelText('Player 2 name') as HTMLInputElement;
-    expect(player1Input.value).toBe('Me');
-    expect(player2Input.value).toBe('Player 2');
+    expect(player1Input.value).toBe('');
+    expect(player2Input.value).toBe('');
 
-    // Clear Player 2 via 1-tap clear button and type a family member's name
+    // Type a family member's name, test 1-tap clear, and re-type
+    fireEvent.focus(player2Input);
+    fireEvent.change(player2Input, { target: { value: 'Temp' } });
     fireEvent.click(screen.getByLabelText('Clear player 2 name'));
     expect(player2Input.value).toBe('');
     fireEvent.change(player2Input, { target: { value: 'Sarah Newman' } });
@@ -35,7 +37,7 @@ describe('Clue Detective Card UI Integration', () => {
 
     fireEvent.change(player1Input, { target: { value: 'Joel' } });
     expect(player1Input.value).toBe('Joel');
-    expect(screen.getByText('YOU (JO)')).toBeInTheDocument();
+    expect(screen.getByText('YOU • JO')).toBeInTheDocument();
 
     // Select Miss Scarlett and Candlestick into My Starting Hand
     fireEvent.click(screen.getByRole('button', { name: /Miss Scarlett/i }));

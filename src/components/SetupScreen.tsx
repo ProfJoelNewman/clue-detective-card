@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -23,6 +23,8 @@ import {
   TOKEN_COLORS,
 } from '../data/decks';
 
+export const APP_BUILD_VERSION = 'v1.4';
+
 interface SetupScreenProps {
   initialConfig: GameConfig;
   hasActiveGame: boolean;
@@ -39,6 +41,14 @@ const CATEGORY_TITLES: Record<CardCategory, string> = {
   room: 'Rooms (9)',
 };
 
+function isDefaultPlaceholderName(name: string, isMe: boolean): boolean {
+  const trimmed = name.trim();
+  if (!trimmed) return true;
+  if (isMe && trimmed.toLowerCase() === 'me') return true;
+  if (!isMe && /^player\s+\d+$/i.test(trimmed)) return true;
+  return false;
+}
+
 export const SetupScreen: React.FC<SetupScreenProps> = ({
   initialConfig,
   hasActiveGame,
@@ -52,9 +62,25 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
   const [cards, setCards] = useState<Card[]>(() =>
     initialConfig.cards.map((c) => ({ ...c })),
   );
+
+  // Convert generic default names ("Me", "Player 2", etc.) to empty editable strings in Setup
+  // so tapping a field on mobile lets you type immediately without backspacing placeholder text!
   const [players, setPlayers] = useState<Player[]>(() =>
-    initialConfig.players.map((p) => ({ ...p })),
+    initialConfig.players.map((p, idx) => {
+      const isPlaceholder = isDefaultPlaceholderName(p.name, p.isMe);
+      const effectiveLabel = p.isMe ? 'Me' : `Player ${idx + 1}`;
+      return {
+        ...p,
+        name: isPlaceholder ? '' : p.name,
+        initials: isPlaceholder
+          ? p.isMe
+            ? 'ME'
+            : `P${idx + 1}`
+          : computeInitials(p.name, effectiveLabel),
+      };
+    }),
   );
+
   const [startingHandIds, setStartingHandIds] = useState<string[]>(() => [
     ...initialConfig.startingHandIds,
   ]);
@@ -68,6 +94,24 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
     initialConfig.players.some((p) => typeof p.cardCount === 'number'),
   );
   const [colorPickerPlayerId, setColorPickerPlayerId] = useState<string | null>(null);
+  const [focusedPlayerId, setFocusedPlayerId] = useState<string | null>(null);
+  const [isAnyInputFocused, setIsAnyInputFocused] = useState<boolean>(false);
+
+  // Detect mobile virtual keyboard opening via visualViewport as an extra safeguard
+  const [isKeyboardOpen, setIsKeyboardOpen] = useState<boolean>(false);
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.visualViewport) return;
+    const baselineHeight = window.innerHeight;
+    const onResize = () => {
+      const vv = window.visualViewport;
+      if (!vv) return;
+      setIsKeyboardOpen(baselineHeight - vv.height > 140);
+    };
+    window.visualViewport.addEventListener('resize', onResize);
+    return () => window.visualViewport?.removeEventListener('resize', onResize);
+  }, []);
+
+  const hideFixedBottomBar = isAnyInputFocused || isKeyboardOpen;
 
   const handleEditionSwitch = (nextEdition: EditionType) => {
     setEdition(nextEdition);
@@ -88,18 +132,20 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
 
   const handlePlayerNameChange = (playerId: string, name: string) => {
     setPlayers((prev) =>
-      prev.map((p, idx) =>
-        p.id === playerId
-          ? {
-              ...p,
-              name,
-              initials:
-                p.isMe && name.trim().toLowerCase() === 'me'
-                  ? 'ME'
-                  : computeInitials(name, `P${idx + 1}`),
-            }
-          : p,
-      ),
+      prev.map((p, idx) => {
+        if (p.id !== playerId) return p;
+        const trimmed = name.trim();
+        const fallbackInitials = p.isMe ? 'ME' : `P${idx + 1}`;
+        return {
+          ...p,
+          name,
+          initials: trimmed
+            ? p.isMe && trimmed.toLowerCase() === 'me'
+              ? 'ME'
+              : computeInitials(trimmed, fallbackInitials)
+            : fallbackInitials,
+        };
+      }),
     );
   };
 
@@ -117,7 +163,14 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
       const next = [...prev];
       const [moved] = next.splice(index, 1);
       next.splice(target, 0, moved);
-      return next;
+      return next.map((p, idx) => ({
+        ...p,
+        initials: p.name.trim()
+          ? computeInitials(p.name, p.isMe ? 'ME' : `P${idx + 1}`)
+          : p.isMe
+            ? 'ME'
+            : `P${idx + 1}`,
+      }));
     });
   };
 
@@ -132,7 +185,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
       ...prev,
       {
         id: newId,
-        name: `Player ${nextNum}`,
+        name: '',
         initials: `P${nextNum}`,
         isMe: false,
         color: availableColor,
@@ -229,6 +282,30 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
     });
   };
 
+  const handleInputFocusScroll = (
+    el: HTMLInputElement,
+    playerId?: string,
+  ) => {
+    setIsAnyInputFocused(true);
+    if (playerId) setFocusedPlayerId(playerId);
+    // Center the active input smoothly above the mobile virtual keyboard
+    window.setTimeout(() => {
+      if (typeof el.scrollIntoView === 'function') {
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+    }, 160);
+  };
+
+  const handleInputBlur = () => {
+    window.setTimeout(() => {
+      const activeTag = document.activeElement?.tagName;
+      if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
+        setIsAnyInputFocused(false);
+        setFocusedPlayerId(null);
+      }
+    }, 100);
+  };
+
   const cardsByCategory = useMemo(() => {
     return {
       suspect: cards.filter((c) => c.category === 'suspect'),
@@ -239,12 +316,16 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
 
   return (
     <div className="min-h-[100dvh] noir-ambient-bg text-[#FCFBF7] flex flex-col">
-      <div className="max-w-xl w-full mx-auto px-4 pt-5 pb-32 space-y-5 safe-pt">
+      <div
+        className={`max-w-xl w-full mx-auto px-4 pt-5 space-y-5 safe-pt ${
+          hideFixedBottomBar ? 'pb-12' : 'pb-32'
+        }`}
+      >
         {/* Mansion Masthead + Share QR / Install App Bar */}
         <header className="text-center space-y-2.5 border-b border-[#EAC14D]/35 pb-5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#2C3447] border border-[#EAC14D]/50 text-[#F5D36C] text-[11px] font-bold tracking-[0.18em] uppercase">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#2C3447] border border-[#EAC14D]/50 text-[#F5D36C] text-[11px] font-bold tracking-[0.16em] uppercase">
             <Sparkles className="w-3.5 h-3.5" />
-            Tudor Mansion Case File
+            <span>Tudor Mansion Case File • {APP_BUILD_VERSION}</span>
           </div>
           <h1 className="font-serif-editorial text-3xl sm:text-4xl font-bold tracking-tight text-[#FCFBF7]">
             Clue Detective Card
@@ -254,7 +335,6 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
             your phone and works offline.
           </p>
 
-          {/* Prominent QR Code Share & PWA Install Action Pill */}
           <div className="pt-1 flex flex-wrap items-center justify-center gap-2">
             <button
               type="button"
@@ -288,7 +368,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
 
         {/* Section 1: Edition & Card Deck */}
         <section className="bg-[#2C3447] border border-[#44506B] rounded-2xl p-4 space-y-4 shadow-lg shadow-black/20">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="font-serif-editorial text-lg font-bold text-[#FCFBF7]">
                 1. Card Deck Edition
@@ -368,9 +448,11 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
                         key={card.id}
                         type="text"
                         value={card.name}
+                        onFocus={(e) => handleInputFocusScroll(e.currentTarget)}
+                        onBlur={handleInputBlur}
                         onChange={(e) => handleCardRename(card.id, e.target.value)}
                         aria-label={`Rename card ${card.id}`}
-                        className="w-full min-h-[46px] px-3.5 rounded-xl bg-[#181E2B] border border-[#4F5E7F] text-base font-medium text-white focus:outline-none focus:border-[#EAC14D] focus:ring-2 focus:ring-[#EAC14D]/25"
+                        className="w-full min-h-[48px] px-3.5 scroll-my-24 rounded-xl bg-[#141924] border-2 border-[#55668A] text-base font-semibold text-white focus:outline-none focus:border-[#EAC14D] focus:ring-2 focus:ring-[#EAC14D]/30"
                       />
                     ))}
                   </div>
@@ -382,14 +464,14 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
 
         {/* Section 2: Players & Clockwise Turn Order */}
         <section className="bg-[#2C3447] border border-[#44506B] rounded-2xl p-4 space-y-4 shadow-lg shadow-black/20">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="font-serif-editorial text-lg font-bold text-[#FCFBF7] flex items-center gap-2">
                 <Users className="w-4 h-4 text-[#EAC14D]" />
                 2. Players &amp; Turn Order
               </h2>
               <p className="text-xs text-[#CBD3E3]">
-                Arrange clockwise around the table (2–6 players). Tap dot for token color.
+                Tap any box below to type player names. Arrange clockwise around the table.
               </p>
             </div>
             <span className="font-mono-grid text-xs font-bold px-2.5 py-1 rounded-md bg-[#222836] border border-[#44506B] text-[#F5D36C] whitespace-nowrap shrink-0">
@@ -398,163 +480,183 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
           </div>
 
           <div className="space-y-3">
-            {players.map((player, index) => (
-              <div
-                key={player.id}
-                className="rounded-xl bg-[#222836] border border-[#4A5775] p-3 space-y-2.5"
-              >
-                {/* Row 1: Turn Badge, Token Color, YOU/Initials Tag, and Reorder/Delete Controls */}
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="font-mono-grid text-xs font-bold px-2 py-1 rounded-lg bg-[#2C3447] border border-[#4A5775] text-[#F5D36C] shrink-0">
-                      #{index + 1}
-                    </span>
+            {players.map((player, index) => {
+              const isFocused = focusedPlayerId === player.id;
+              const fallbackDisplayName = player.isMe ? 'Me' : `Player ${index + 1}`;
+              const displayLabel = player.name.trim() || fallbackDisplayName;
 
-                    {/* Token Color Picker Trigger */}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setColorPickerPlayerId((cur) =>
-                          cur === player.id ? null : player.id,
-                        )
-                      }
-                      aria-label={`Token color for player ${index + 1}`}
-                      className="w-10 h-10 rounded-xl bg-[#2C3447] border border-[#4A5775] flex items-center justify-center shrink-0 hover:border-[#EAC14D]"
-                    >
-                      <span
-                        className="w-5 h-5 rounded-full ring-2 ring-white/35 shrink-0"
-                        style={{ backgroundColor: player.color }}
-                      />
-                    </button>
-
-                    {player.isMe ? (
-                      <span className="px-2 py-1 rounded-md bg-[#EAC14D]/25 border border-[#EAC14D]/75 text-[#FDE68A] font-mono-grid text-[11px] font-extrabold whitespace-nowrap shrink-0">
-                        YOU ({player.initials})
+              return (
+                <div
+                  key={player.id}
+                  className={`rounded-xl border p-3 space-y-2.5 transition ${
+                    isFocused
+                      ? 'bg-[#283146] border-[#EAC14D] ring-2 ring-[#EAC14D]/30'
+                      : 'bg-[#222836] border-[#4A5775]'
+                  }`}
+                >
+                  {/* Row 1: Turn Badge, Token Color, Live Name/Initials Preview, and Reorder/Delete */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="font-mono-grid text-xs font-bold px-2 py-1 rounded-lg bg-[#2C3447] border border-[#4A5775] text-[#F5D36C] shrink-0">
+                        #{index + 1}
                       </span>
-                    ) : (
-                      <span className="px-2 py-1 rounded-md bg-[#2C3447] border border-[#4A5775] font-mono-grid text-[11px] font-bold text-[#FCFBF7] whitespace-nowrap shrink-0">
-                        {player.initials}
-                      </span>
-                    )}
-                  </div>
 
-                  {/* Reorder Up / Down & Delete */}
-                  <div className="flex items-center gap-1 shrink-0">
-                    <button
-                      type="button"
-                      disabled={index === 0}
-                      onClick={() => handleMovePlayer(index, -1)}
-                      aria-label={`Move player ${index + 1} earlier in turn order`}
-                      className="w-10 h-10 rounded-xl bg-[#2C3447] border border-[#4A5775] flex items-center justify-center text-[#E6ECF5] disabled:opacity-35 hover:border-[#EAC14D]/60"
-                    >
-                      <ArrowUp className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={index === players.length - 1}
-                      onClick={() => handleMovePlayer(index, 1)}
-                      aria-label={`Move player ${index + 1} later in turn order`}
-                      className="w-10 h-10 rounded-xl bg-[#2C3447] border border-[#4A5775] flex items-center justify-center text-[#E6ECF5] disabled:opacity-35 hover:border-[#EAC14D]/60"
-                    >
-                      <ArrowDown className="w-4 h-4" />
-                    </button>
-                    {!player.isMe && players.length > 2 && (
+                      {/* Token Color Picker Trigger */}
                       <button
                         type="button"
-                        onClick={() => handleRemovePlayer(player.id)}
-                        aria-label={`Remove player ${index + 1}`}
-                        className="w-10 h-10 rounded-xl bg-[#2C3447] border border-[#F87171]/50 flex items-center justify-center text-[#FCA5A5] hover:bg-[#DC2626]/25"
+                        onClick={() =>
+                          setColorPickerPlayerId((cur) =>
+                            cur === player.id ? null : player.id,
+                          )
+                        }
+                        aria-label={`Token color for player ${index + 1}`}
+                        className="w-10 h-10 rounded-xl bg-[#2C3447] border border-[#4A5775] flex items-center justify-center shrink-0 hover:border-[#EAC14D]"
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <span
+                          className="w-5 h-5 rounded-full ring-2 ring-white/35 shrink-0"
+                          style={{ backgroundColor: player.color }}
+                        />
                       </button>
-                    )}
-                  </div>
-                </div>
 
-                {/* Row 2: Full-Width High-Contrast Player Name Input (16px font, unobstructed!) */}
-                <div className="relative w-full">
-                  <input
-                    type="text"
-                    inputMode="text"
-                    autoComplete="off"
-                    autoCorrect="off"
-                    spellCheck={false}
-                    value={player.name}
-                    onChange={(e) => handlePlayerNameChange(player.id, e.target.value)}
-                    onFocus={(e) => {
-                      if (/^(Player \d+|Me)$/i.test(player.name.trim())) {
-                        e.currentTarget.select();
-                      }
-                    }}
-                    placeholder={
-                      player.isMe ? 'Enter your name (e.g. Joel)' : `Enter Player ${index + 1} name`
-                    }
-                    aria-label={`Player ${index + 1} name`}
-                    className="w-full min-h-[48px] pl-3.5 pr-11 rounded-xl bg-[#181E2B] border-2 border-[#4F5E7F] text-base font-semibold text-white placeholder:text-[#93A0B8] focus:outline-none focus:border-[#EAC14D] focus:ring-2 focus:ring-[#EAC14D]/25"
-                  />
-                  {player.name.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => handlePlayerNameChange(player.id, '')}
-                      aria-label={`Clear player ${index + 1} name`}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-[#CBD3E3] hover:text-white hover:bg-[#2C3447]"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
+                      {player.isMe ? (
+                        <span className="px-2 py-1 rounded-md bg-[#EAC14D]/25 border border-[#EAC14D]/75 text-[#FDE68A] font-mono-grid text-[11px] font-extrabold whitespace-nowrap shrink-0">
+                          YOU • {player.initials}
+                        </span>
+                      ) : (
+                        <span className="px-2 py-1 rounded-md bg-[#2C3447] border border-[#4A5775] font-mono-grid text-[11px] font-bold text-[#F5D36C] whitespace-nowrap shrink-0">
+                          {player.initials}
+                        </span>
+                      )}
+                    </div>
 
-                {/* Inline Token Color Swatches */}
-                {colorPickerPlayerId === player.id && (
-                  <div className="flex items-center flex-wrap gap-2 pt-1 pl-1">
-                    {TOKEN_COLORS.map((swatch) => (
-                      <button
-                        key={swatch.id}
-                        type="button"
-                        onClick={() => handlePlayerColorChange(player.id, swatch.hex)}
-                        title={swatch.label}
-                        className={`w-9 h-9 rounded-full flex items-center justify-center border-2 transition ${
-                          player.color === swatch.hex
-                            ? 'border-white scale-110'
-                            : 'border-transparent opacity-85 hover:opacity-100'
-                        }`}
-                        style={{ backgroundColor: swatch.hex }}
-                      >
-                        {player.color === swatch.hex && (
-                          <Check className="w-4 h-4 text-[#111318] stroke-[3]" />
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                {/* Optional Dealt Card Count Row */}
-                {showCardCounts && (
-                  <div className="flex items-center justify-between pl-1 pt-1 text-xs text-[#DCE2EE]">
-                    <span>Cards dealt to {player.name || 'player'}:</span>
-                    <div className="flex items-center gap-1.5">
+                    {/* Reorder Up / Down & Delete */}
+                    <div className="flex items-center gap-1 shrink-0">
                       <button
                         type="button"
-                        onClick={() => handleStepCardCount(player.id, -1)}
-                        className="w-9 h-9 rounded-lg bg-[#2C3447] border border-[#4A5775] font-mono-grid text-sm font-bold text-[#FCFBF7]"
+                        disabled={index === 0}
+                        onClick={() => handleMovePlayer(index, -1)}
+                        aria-label={`Move player ${index + 1} earlier in turn order`}
+                        className="w-10 h-10 rounded-xl bg-[#2C3447] border border-[#4A5775] flex items-center justify-center text-[#E6ECF5] disabled:opacity-35 hover:border-[#EAC14D]/60"
                       >
-                        -
+                        <ArrowUp className="w-4 h-4" />
                       </button>
-                      <span className="font-mono-grid text-sm font-bold w-8 text-center text-[#F5D36C]">
-                        {typeof player.cardCount === 'number' ? player.cardCount : '—'}
-                      </span>
                       <button
                         type="button"
-                        onClick={() => handleStepCardCount(player.id, 1)}
-                        className="w-9 h-9 rounded-lg bg-[#2C3447] border border-[#4A5775] font-mono-grid text-sm font-bold text-[#FCFBF7]"
+                        disabled={index === players.length - 1}
+                        onClick={() => handleMovePlayer(index, 1)}
+                        aria-label={`Move player ${index + 1} later in turn order`}
+                        className="w-10 h-10 rounded-xl bg-[#2C3447] border border-[#4A5775] flex items-center justify-center text-[#E6ECF5] disabled:opacity-35 hover:border-[#EAC14D]/60"
                       >
-                        +
+                        <ArrowDown className="w-4 h-4" />
                       </button>
+                      {!player.isMe && players.length > 2 && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemovePlayer(player.id)}
+                          aria-label={`Remove player ${index + 1}`}
+                          className="w-10 h-10 rounded-xl bg-[#2C3447] border border-[#F87171]/50 flex items-center justify-center text-[#FCA5A5] hover:bg-[#DC2626]/25"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
                     </div>
                   </div>
-                )}
-              </div>
-            ))}
+
+                  {/* Row 2: Full-Width High-Contrast Player Name Input (centered above mobile keyboard!) */}
+                  <div className="relative w-full">
+                    <input
+                      type="text"
+                      inputMode="text"
+                      enterKeyHint="done"
+                      autoComplete="off"
+                      autoCapitalize="words"
+                      value={player.name}
+                      onFocus={(e) => handleInputFocusScroll(e.currentTarget, player.id)}
+                      onBlur={handleInputBlur}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.currentTarget.blur();
+                        }
+                      }}
+                      onChange={(e) => handlePlayerNameChange(player.id, e.target.value)}
+                      placeholder={
+                        player.isMe
+                          ? 'Your name (default: Me)'
+                          : `Player ${index + 1} name`
+                      }
+                      aria-label={`Player ${index + 1} name`}
+                      style={{
+                        color: '#FFFFFF',
+                        WebkitTextFillColor: '#FFFFFF',
+                        backgroundColor: '#121722',
+                      }}
+                      className="w-full min-h-[52px] pl-4 pr-11 scroll-my-28 rounded-xl bg-[#121722] border-2 border-[#5B6D94] text-lg font-bold text-white placeholder:text-[#8E9BB5] placeholder:font-normal focus:outline-none focus:border-[#EAC14D]"
+                    />
+                    {player.name.length > 0 && (
+                      <button
+                        type="button"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => handlePlayerNameChange(player.id, '')}
+                        aria-label={`Clear player ${index + 1} name`}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center text-[#CBD3E3] hover:text-white hover:bg-[#2C3447]"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Inline Token Color Swatches */}
+                  {colorPickerPlayerId === player.id && (
+                    <div className="flex items-center flex-wrap gap-2 pt-1 pl-1">
+                      {TOKEN_COLORS.map((swatch) => (
+                        <button
+                          key={swatch.id}
+                          type="button"
+                          onClick={() => handlePlayerColorChange(player.id, swatch.hex)}
+                          title={swatch.label}
+                          className={`w-9 h-9 rounded-full flex items-center justify-center border-2 transition ${
+                            player.color === swatch.hex
+                              ? 'border-white scale-110'
+                              : 'border-transparent opacity-85 hover:opacity-100'
+                          }`}
+                          style={{ backgroundColor: swatch.hex }}
+                        >
+                          {player.color === swatch.hex && (
+                            <Check className="w-4 h-4 text-[#111318] stroke-[3]" />
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Optional Dealt Card Count Row */}
+                  {showCardCounts && (
+                    <div className="flex items-center justify-between pl-1 pt-1 text-xs text-[#DCE2EE]">
+                      <span>Cards dealt to {displayLabel}:</span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleStepCardCount(player.id, -1)}
+                          className="w-9 h-9 rounded-lg bg-[#2C3447] border border-[#4A5775] font-mono-grid text-sm font-bold text-[#FCFBF7]"
+                        >
+                          -
+                        </button>
+                        <span className="font-mono-grid text-sm font-bold w-8 text-center text-[#F5D36C]">
+                          {typeof player.cardCount === 'number' ? player.cardCount : '—'}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleStepCardCount(player.id, 1)}
+                          className="w-9 h-9 rounded-lg bg-[#2C3447] border border-[#4A5775] font-mono-grid text-sm font-bold text-[#FCFBF7]"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -682,8 +784,14 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
         </section>
       </div>
 
-      {/* Fixed Thumb-Zone Start CTA */}
-      <div className="fixed bottom-0 inset-x-0 z-40 bg-[#222836]/95 backdrop-blur-md border-t border-[#EAC14D]/40 px-4 pt-3 safe-pb">
+      {/* Start CTA: Automatically un-pins while typing so the mobile keyboard NEVER hides the input! */}
+      <div
+        className={
+          hideFixedBottomBar
+            ? 'w-full bg-[#222836] border-t border-[#EAC14D]/40 px-4 py-4'
+            : 'fixed bottom-0 inset-x-0 z-40 bg-[#222836]/95 backdrop-blur-md border-t border-[#EAC14D]/40 px-4 pt-3 safe-pb'
+        }
+      >
         <div className="max-w-xl mx-auto">
           <button
             type="button"
